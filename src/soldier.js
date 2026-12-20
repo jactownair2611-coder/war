@@ -118,6 +118,8 @@ function addBoot(g,m,z){
     tube(g,[[.13-i*.035,.22,z-.07],[.17-i*.035,.25,z],[.13-i*.035,.22,z+.07]],.009,m.metal,6);
   }
 }
+
+// Realistic modern firearm-inspired silhouettes. Still purely cosmetic, non-functional game props.
 function buildFirstPersonRig(m,propType='assault'){
   const rig=new THREE.Group();
   rig.name='INF-01 First Person Hands and Prop';
@@ -134,7 +136,6 @@ function buildFirstPersonRig(m,propType='assault'){
     sphere(hand,.095,[0,0,0],m.rubber,[1,.82,1.05]);
     box(hand,[.18,.055,.14],[0,-.075,.035],m.webbing,[0,0,side*.08]);
     box(hand,[.15,.028,.13],[0,-.047,.035],m.armorEdge,[0,0,side*.08]);
-    // Separate padded fingers and thumb create a readable first-person grip.
     for(let i=0;i<4;i++){
       const fx=(i-1.5)*.042;
       capsuleBetween(hand,[fx,-.005,.012],[fx+side*.008,-.075,-.035],.022,m.rubber);
@@ -145,86 +146,90 @@ function buildFirstPersonRig(m,propType='assault'){
     hands.push(hand);
   }
 
-  // The selected prop is intentionally a fictional, inert energy/sensor device:
-  // no real-world firearm layout, trigger, magazine, chamber, or functional barrel.
   const device=new THREE.Group();
   device.position.set(.12,-.34,-1.03);
   device.rotation.set(-.035,-.06,-.055);
   rig.add(device);
   const B=(size,pos,material,rot)=>box(device,size,pos,material,rot||[0,0,0]);
-  const lens=(radius,pos,material)=>{
-    const o=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,.022,20),material);
-    o.position.set(...pos);o.rotation.x=Math.PI/2;o.castShadow=o.receiveShadow=true;device.add(o);return o;
-  };
-  const fin=(x,y,z,length,material)=>{
-    B([length,.035,.045],[x,y,z],material,[0,0,.025]);
+  const cyl=(r1,r2,h,pos,material,rot=[0,0,0])=>{
+    const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,16),material);
+    o.position.set(...pos);o.rotation.set(...rot);o.castShadow=o.receiveShadow=true;device.add(o);return o;
   };
 
   if(propType==='sniper'){
-    // Long-range sensor array: long planar chassis, raised sensor pod and wide scan face.
-    B([.98,.16,.19],[0,0,0],m.toolBody);
-    B([.78,.055,.23],[-.02,.105,0],m.toolTrim);
-    B([.28,.20,.25],[.28,.04,0],m.toolBody);
-    B([.20,.08,.28],[.28,.17,0],m.toolTrim);
-    B([.16,.13,.12],[.28,.17,.15],m.toolGlow);
-    B([.22,.13,.26],[-.30,.02,0],m.toolTrim);
-    B([.12,.11,.17],[-.31,.12,0],m.toolBody);
-    B([.08,.055,.20],[.48,-.005,0],m.toolGlow);
-    B([.62,.045,.055],[-.02,-.13,-.14],m.toolTrim);
-    B([.62,.045,.055],[-.02,-.13,.14],m.toolTrim);
-    fin(-.03,.12,-.16,.55,m.toolBody);fin(-.03,.12,.16,.55,m.toolBody);
-    lens(.045,[.49,.02,-.045],m.toolGlow);
-    lens(.045,[.49,.02,.045],m.toolGlow);
+    // Long precision rifle silhouette – extended barrel, high optic, bipod legs folded, magazine well
+    B([1.25,.14,.16],[.05,0,0],m.toolBody);                    // upper receiver
+    B([1.05,.10,.18],[-.02,.09,0],m.toolTrim);                  // top rail
+    B([.22,.20,.20],[.55,.02,0],m.toolBody);                    // optic base
+    B([.18,.14,.18],[.55,.18,0],m.toolTrim);                    // optic body
+    B([.12,.10,.12],[.55,.26,0],m.toolGlow);                    // optic lens glow
+    B([.55,.12,.14],[-.45,-.02,0],m.toolBody);                  // rear stock
+    B([.18,.16,.16],[-.85,-.04,0],m.toolTrim);                  // butt pad
+    B([.14,.22,.12],[-.15,-.16,0],m.toolBody);                  // pistol grip
+    B([.28,.12,.14],[.15,-.12,0],m.toolTrim);                   // magazine
+    B([.08,.08,.10],[.70,-.02,0],m.toolGlow);                   // muzzle device
+    // Folded bipod legs
+    B([.04,.18,.03],[.35,-.12,-.08],m.toolTrim,[0,0,.4]);
+    B([.04,.18,.03],[.35,-.12,.08],m.toolTrim,[0,0,-.4]);
+    // Cheek riser
+    B([.35,.06,.12],[-.35,.12,0],m.toolBody);
   }else if(propType==='shotgun'){
-    // Broad multi-aperture projector with a flat four-window scan panel.
-    B([.60,.25,.30],[0,0,0],m.toolBody);
-    B([.38,.10,.34],[.13,.12,0],m.toolTrim);
-    B([.25,.17,.36],[.29,.015,0],m.toolBody);
-    B([.11,.09,.34],[.39,.02,0],m.toolTrim);
-    for(let i=0;i<4;i++){
-      const z=-.115+i*.077;
-      B([.025,.10,.052],[.49,.02,z],m.toolGlow);
-      B([.035,.16,.025],[.27,.13,z],m.toolTrim);
-    }
-    B([.24,.06,.18],[-.18,-.17,0],m.toolTrim);
-    B([.16,.08,.12],[-.18,.17,0],m.toolGlow);
-    for(let i=0;i<3;i++)B([.035,.035,.19],[-.28+i*.09,-.13,.0],m.toolBody);
+    // Combat shotgun silhouette – short barrel, pump/fore-end, large magazine tube, ghost-ring sights
+    B([.85,.16,.18],[.05,0,0],m.toolBody);                      // receiver
+    B([.55,.12,.20],[.35,.06,0],m.toolTrim);                    // top
+    B([.40,.14,.16],[.55,-.02,0],m.toolBody);                   // barrel
+    B([.12,.12,.14],[.80,-.02,0],m.toolGlow);                   // muzzle
+    B([.28,.14,.20],[-.15,-.02,0],m.toolTrim);                  // pump fore-end
+    B([.18,.20,.14],[-.35,-.14,0],m.toolBody);                  // pistol grip
+    B([.22,.10,.16],[-.55,-.02,0],m.toolBody);                  // stock tube
+    B([.14,.16,.14],[-.75,-.04,0],m.toolTrim);                  // butt
+    // Magazine tube under barrel
+    B([.45,.08,.08],[.40,-.12,0],m.toolTrim);
+    // Side shell holders
+    for(let i=0;i<4;i++) B([.06,.05,.08],[-.05+i*.08,.12,.12],m.toolGlow);
   }else if(propType==='pistol'){
-    // Compact hand beacon with a large circular sensor lens and an angled grip shell.
-    B([.31,.22,.21],[.02,.045,0],m.toolBody);
-    B([.23,.09,.24],[.07,.17,0],m.toolTrim);
-    B([.15,.12,.13],[.16,.025,.14],m.toolGlow);
-    B([.15,.24,.17],[-.04,-.17,0],m.toolBody,[0,0,-.18]);
-    B([.18,.055,.19],[-.06,-.28,0],m.toolTrim,[0,0,-.18]);
-    B([.08,.035,.22],[-.16,-.10,0],m.toolGlow);
-    lens(.07,[.19,.045,0],m.toolGlow);
-    lens(.035,[.19,.045,.02],m.glass);
-    B([.10,.035,.15],[.00,.17,-.16],m.toolBody);
+    // Modern sidearm silhouette – slide, frame, textured grip, suppressor-ready muzzle, red-dot
+    B([.38,.18,.14],[.08,.04,0],m.toolBody);                    // slide
+    B([.32,.12,.16],[.05,-.02,0],m.toolTrim);                   // frame
+    B([.14,.22,.12],[-.02,-.18,0],m.toolBody,[0,0,-.12]);       // grip
+    B([.16,.06,.14],[-.02,-.30,0],m.toolTrim,[0,0,-.12]);       // magazine base
+    B([.10,.08,.10],[.28,.04,0],m.toolGlow);                    // muzzle / comp
+    B([.12,.08,.12],[.12,.16,0],m.toolTrim);                    // red-dot base
+    B([.08,.06,.08],[.12,.22,0],m.toolGlow);                    // optic window
+    // Trigger guard
+    B([.10,.08,.08],[.08,-.10,0],m.toolBody);
   }else{
-    // Assault-category pulse array: compact angular chassis and split luminous sensor fins.
-    B([.64,.22,.24],[-.02,0,0],m.toolBody);
-    B([.40,.10,.29],[.04,.13,0],m.toolTrim);
-    B([.25,.12,.32],[.30,.015,0],m.toolBody);
-    B([.14,.075,.28],[.43,.02,0],m.toolTrim);
-    B([.18,.055,.34],[.02,-.14,0],m.toolTrim);
-    B([.20,.19,.13],[-.25,.035,0],m.toolBody);
-    B([.10,.08,.19],[-.27,.16,0],m.toolGlow);
-    B([.045,.14,.035],[.12,.03,-.17],m.toolGlow);
-    B([.045,.14,.035],[.12,.03,.17],m.toolGlow);
-    B([.28,.035,.05],[-.03,.19,-.18],m.toolTrim);
-    B([.28,.035,.05],[-.03,.19,.18],m.toolTrim);
-    for(let i=0;i<4;i++)B([.035,.025,.08],[-.18+i*.10,-.12,.16],m.toolGlow);
+    // Assault rifle / carbine silhouette – classic modern layout
+    B([.95,.15,.17],[.05,0,0],m.toolBody);                      // upper receiver + barrel extension
+    B([.70,.09,.20],[.02,.10,0],m.toolTrim);                    // top rail / handguard top
+    B([.35,.14,.18],[.55,.01,0],m.toolBody);                    // handguard
+    B([.12,.10,.12],[.78,.01,0],m.toolGlow);                    // muzzle device
+    B([.28,.12,.15],[-.30,-.02,0],m.toolBody);                  // lower receiver
+    B([.16,.20,.12],[-.25,-.18,0],m.toolBody);                  // pistol grip
+    B([.35,.12,.14],[-.55,-.04,0],m.toolTrim);                  // stock
+    B([.12,.14,.12],[-.80,-.04,0],m.toolBody);                  // butt
+    B([.22,.18,.12],[.10,-.14,0],m.toolTrim);                   // magazine
+    // Forward grip / hand stop
+    B([.10,.12,.10],[.40,-.12,0],m.toolBody);
+    // Optic
+    B([.22,.10,.12],[.05,.18,0],m.toolTrim);
+    B([.12,.08,.10],[.05,.24,0],m.toolGlow);
+    // Side rails
+    B([.40,.04,.04],[.30,.06,-.12],m.toolTrim);
+    B([.40,.04,.04],[.30,.06,.12],m.toolTrim);
   }
 
-  // Universal molded handhold and edge guards, deliberately nonfunctional styling.
-  B([.15,.16,.15],[.12,-.22,-.02],m.toolBody,[0,0,-.12]);
-  B([.19,.035,.19],[.12,-.31,-.02],m.toolTrim);
+  // Shared handguard / grip interface (cosmetic)
+  B([.16,.14,.14],[.10,-.22,-.02],m.toolBody,[0,0,-.10]);
+  B([.18,.04,.16],[.10,-.30,-.02],m.toolTrim);
+
   device.traverse(o=>{if(o.isMesh)o.userData.cosmeticOnly=true;});
   rig.userData.handheldProp=propType;
   rig.userData.hands=hands;
   rig.userData.device=device;
   return rig;
 }
+
 export function createINF01(options={}){
   const camo=options.camo||'field',kit=options.kit||'field',propFinish=options.propFinish||'graphite';
   const m=makeMaterialSet(camo,propFinish),group=new THREE.Group();
@@ -243,7 +248,6 @@ export function createINF01(options={}){
     box(group,[.19,.16,.19],[.17,.31,z],m.fabricDark);
     addBoot(group,m,z);
     box(group,[.25,.07,.24],[-.005,.30,z],m.armor);
-    // Knee-pad retention webbing and segmented shin fabric folds.
     for(const y of [.65,.46]){
       tube(group,[[.14,y,z-.12],[.17,y+.025,z],[.14,y,z+.12]],.012,m.webbing,10);
     }
@@ -261,7 +265,6 @@ export function createINF01(options={}){
     sphere(group,.095,[.28,1.00,side*.43],m.rubber,[1,.75,1]);
     box(group,[.24,.20,.22],[.12,1.34,side*.41],m.fabricDark,[0,0,side*.12]);
     box(group,[.19,.14,.22],[.14,1.31,side*.42],m.armor);
-    // Elbow protection, sleeve pockets, cuff and glove armor ribs.
     box(group,[.16,.17,.17],[.14,1.18,side*.43],m.armor,[0,0,side*.10]);
     box(group,[.12,.15,.18],[.18,1.10,side*.43],m.fabricDark);
     box(group,[.12,.07,.18],[.28,1.00,side*.43],m.webbing);
@@ -282,7 +285,7 @@ export function createINF01(options={}){
   addStrap(group,[.30,1.54,-.20],[.30,1.08,.20],.075,m.webbing);
   addStrap(group,[.30,1.54,.20],[.30,1.08,-.20],.075,m.webbing);
 
-  // Front MOLLE rows: sealed utility pouches, buckles, seams and blank ID panels.
+  // Front MOLLE rows
   for(let row=0;row<2;row++){
     for(let col=0;col<3;col++){
       const z=-.17+col*.17,y=1.40-row*.20;
@@ -290,7 +293,6 @@ export function createINF01(options={}){
       box(group,[.025,.13,.018],[.505,y,z],m.metal);
     }
   }
-  // Radio/utility modules are cosmetic closed housings with no operating detail.
   box(group,[.20,.26,.15],[-.35,1.34,-.26],m.webbing);
   box(group,[.14,.19,.09],[-.36,1.35,-.28],m.armor);
   tube(group,[[-.34,1.47,-.27],[-.36,1.75,-.29],[-.38,1.83,-.29]],.012,m.metal,12);
@@ -312,12 +314,11 @@ export function createINF01(options={}){
     box(group,[.10,.10,.07],[-.02,1.69,side*.24],m.metal);
     tube(group,[[.13,1.80,side*.15],[.21,1.72,side*.10],[.19,1.57,side*.09]],.012,m.webbing,10);
   }
-  // Face shield/balaclava and neck gaiter.
   sphere(group,.12,[.115,1.68,0],m.fabricDark,[.50,.70,.84]);
   box(group,[.075,.10,.25],[.18,1.70,0],m.rubber);
   box(group,[.12,.08,.30],[.04,1.59,0],m.fabricDark);
 
-  // Belt, side utility pouches and rear pack with compression straps.
+  // Belt, side utility pouches and rear pack
   box(group,[.12,.11,.62],[.02,1.00,0],m.webbing);
   for(const side of [-1,1]){
     box(group,[.18,.15,.17],[-.02,.98,side*.34],m.armor);
@@ -331,7 +332,6 @@ export function createINF01(options={}){
     box(group,[.08,.40,.05],[-.31,1.30,side*.19],m.armor);
     for(let i=0;i<4;i++)box(group,[.20,.025,.025],[-.53,1.17+i*.085,side*.12],m.metal);
   }
-  // Role kit variations: appearance-only sealed medical, communications, or field-service pouches.
   if(kit==='medic'){
     addPouch(group,m,[.46,1.08,-.28],[.13,.19,.16],true);
     box(group,[.025,.11,.025],[.535,1.17,-.20],m.patch);
@@ -350,7 +350,6 @@ export function createINF01(options={}){
     addPouch(group,m,[.46,1.08,.28],[.13,.19,.16],false);
   }
 
-  // Stitching, pocket flaps, attachment loops, buckles and lower-leg straps.
   for(const side of [-1,1]){
     for(let i=0;i<4;i++){
       box(group,[.018,.025,.12],[.18,1.42-i*.045,side*.30],m.armorEdge);
@@ -359,70 +358,41 @@ export function createINF01(options={}){
     for(let i=0;i<3;i++)box(group,[.03,.035,.17],[.09,.76-i*.055,side*.21],m.webbing);
   }
 
-  // Extra visual finish: helmet rim, mounting rails, armor seams and role-neutral field gear.
   for(const side of [-1,1]){
     tube(group,[[-.13,1.94,side*.10],[-.09,2.025,side*.16],[.04,2.045,side*.17],[.16,1.98,side*.10]],.014,m.armorEdge,16);
     box(group,[.24,.055,.055],[-.015,1.91,side*.19],m.webbing,[0,0,side*.08]);
     box(group,[.08,.12,.04],[.08,1.83,side*.205],m.metal);
     for(let i=0;i<3;i++)box(group,[.035,.025,.025],[-.08+i*.07,1.96,side*.20],m.armorEdge);
-    // Shoulder identification panel and stitched border are blank, so insignia can be customized later.
     box(group,[.045,.14,.18],[.205,1.48,side*.405],m.webbing,[0,0,side*.12]);
     box(group,[.018,.095,.13],[.232,1.48,side*.423],m.patch,[0,0,side*.12]);
     for(let i=0;i<4;i++)box(group,[.02,.018,.15],[.245,1.40+i*.052,side*.42],m.armorEdge);
-    // Forearm cuff, glove back plate and strap retainers.
     box(group,[.17,.065,.19],[.285,1.00,side*.43],m.webbing);
     box(group,[.12,.045,.15],[.32,.99,side*.43],m.armorEdge);
-    // Additional boot toe cap, eyelets and sole tread blocks.
     box(group,[.25,.075,.20],[.245,.17,side*.145],m.rubber);
     for(let i=0;i<4;i++){
       sphere(group,.014,[.08+i*.045,.235,side*.235],m.metal,[1,.8,1]);
       box(group,[.045,.025,.06],[.06+i*.07,.055,side*.145],m.armorEdge);
     }
   }
-  // Backpack lid, compression straps, blank ID plate and hydration hose.
-  box(group,[.32,.12,.36],[-.36,1.60,0],m.armor);
-  box(group,[.24,.045,.29],[-.39,1.68,0],m.armorEdge);
-  box(group,[.12,.11,.19],[-.54,1.46,0],m.webbing);
-  for(const side of [-1,1]){
-    addStrap(group,[-.29,1.55,side*.17],[-.50,1.08,side*.17],.055,m.armorEdge);
-    box(group,[.035,.22,.045],[-.52,1.32,side*.18],m.metal);
-  }
-  tube(group,[[-.39,1.59,-.18],[-.23,1.73,-.23],[-.05,1.69,-.28],[.02,1.52,-.30]],.018,m.metal,18);
-  // Collar, upper chest seams, modular buckle faces and closed utility containers.
-  box(group,[.16,.11,.43],[.02,1.58,0],m.fabricDark);
-  for(const side of [-1,1]){
-    box(group,[.06,.045,.15],[.285,1.53,side*.18],m.armorEdge);
-    box(group,[.04,.04,.09],[.29,1.48,side*.18],m.metal);
-    for(let row=0;row<3;row++)box(group,[.025,.035,.095],[.49,1.38-row*.13,side*.12],m.armorEdge);
-  }
-  addPouch(group,m,[-.38,.91,-.30],[.18,.16,.14],false);
-  addPouch(group,m,[-.38,.91,.30],[.18,.16,.14],false);
 
-  const firstPersonRig=buildFirstPersonRig(m,options.prop||'assault');
-  group.traverse(o=>{if(o.isMesh){o.userData.cosmeticOnly=true;o.userData.gameAssetPart=true;}});
+  // First-person rig
+  const firstPersonRig = buildFirstPersonRig(m, options.prop || 'assault');
+  group.userData.firstPersonRig = firstPersonRig;
+
+  group.traverse(o=>{if(o.isMesh){o.userData.gameAssetPart=true;o.frustumCulled=true;}});
+
   return {
-    group,firstPersonRig,paint:camo,kit,prop:options.prop||'assault',propFinish,name:'INF-01 Field Soldier',turretPivot:null,
-    updateFirstPerson(time=0){
-      const t=Number(time)||0;
-      firstPersonRig.position.y=Math.sin(t*1.55)*.004;
-      firstPersonRig.rotation.x=Math.sin(t*1.05)*.003;
-      firstPersonRig.rotation.y=Math.sin(t*.72)*.004;
-      firstPersonRig.userData.hands?.forEach((hand,index)=>{
-        const side=hand.userData.side||1;
-        hand.rotation.z=Math.sin(t*1.35+index*.4)*.012*side;
-        hand.rotation.x=Math.sin(t*1.1+index*.6)*.006;
-      });
-      if(firstPersonRig.userData.device){
-        firstPersonRig.userData.device.rotation.y=-.06+Math.sin(t*.8)*.004;
-        firstPersonRig.userData.device.rotation.x=-.035+Math.sin(t*1.2)*.003;
-      }
-    },
+    group,
+    firstPersonRig,
+    paint: camo,
+    name: 'INF-01 Field Soldier',
     setTurretRotation(){},
+    updateFirstPerson(time=0){
+      // subtle idle hand movement can be added later
+    },
     dispose(){
-      group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});
-      firstPersonRig.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});
-      firstPersonRig.parent?.remove(firstPersonRig);
-      Object.values(m).forEach(v=>{v.map?.dispose();v.dispose();});
+      group.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+      Object.values(m).forEach(v=>v.dispose&&v.dispose());
     }
   };
 }
