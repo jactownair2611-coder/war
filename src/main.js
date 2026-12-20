@@ -1,0 +1,79 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createMBT, TANK_PAINTS } from './tank.js';
+
+const host=document.querySelector('#canvasHost');
+const loading=document.querySelector('#loadingOverlay');
+const paintSelect=document.querySelector('#paintSelect');
+const swatches=[...document.querySelectorAll('.swatch')];
+const slider=document.querySelector('#turretSlider');
+const turretValue=document.querySelector('#turretValue');
+const orbitButton=document.querySelector('#orbitButton');
+const resetButton=document.querySelector('#resetButton');
+const cameraButtons=[...document.querySelectorAll('[data-view]')];
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#202822');
+scene.fog=new THREE.Fog('#202822',18,52);
+const camera=new THREE.PerspectiveCamera(39,1,.1,120);
+camera.position.set(9.5,6.3,10.4);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+host.prepend(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.065;
+controls.minDistance=5.3;controls.maxDistance=25;
+controls.maxPolarAngle=Math.PI*.485;
+controls.target.set(0,1.55,0);
+
+scene.add(new THREE.HemisphereLight('#dce5d8','#343c32',2.05));
+const key=new THREE.DirectionalLight('#f4ead5',3.1);
+key.position.set(6,12,8);key.castShadow=true;
+key.shadow.mapSize.set(1536,1536);
+key.shadow.camera.left=-9;key.shadow.camera.right=9;
+key.shadow.camera.top=9;key.shadow.camera.bottom=-9;
+key.shadow.bias=-.00025;scene.add(key);
+const rim=new THREE.DirectionalLight('#9cb3a0',1.35);rim.position.set(-7,6,-8);scene.add(rim);
+const fill=new THREE.PointLight('#d8d8c0',.45,18);fill.position.set(8,3,1);scene.add(fill);
+
+const ground=new THREE.Mesh(new THREE.CircleGeometry(25,80),new THREE.MeshStandardMaterial({color:'#303a32',roughness:.95}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;scene.add(ground);
+const platform=new THREE.Mesh(new THREE.CylinderGeometry(4.65,4.75,.16,80),new THREE.MeshStandardMaterial({color:'#252d28',roughness:.83,metalness:.2}));
+platform.position.y=.06;platform.receiveShadow=true;platform.castShadow=true;scene.add(platform);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(4.52,.025,8,112),new THREE.MeshStandardMaterial({color:'#849171',metalness:.62,roughness:.38}));
+ring.rotation.x=Math.PI/2;ring.position.y=.145;scene.add(ring);
+const grid=new THREE.GridHelper(36,36,'#596453','#39443b');grid.position.y=-.012;
+grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
+
+let tank=createMBT({paint:'field'});tank.group.position.y=.13;scene.add(tank.group);
+let autoRotate=true,autoAngle=0,manualAngle=0,lastFrame=0;
+const views={
+ threequarter:{position:[9.5,6.3,10.4],target:[0,1.55,0]},
+ side:{position:[.2,3.4,13.7],target:[0,1.2,0]},
+ front:{position:[13.6,3.5,.15],target:[0,1.35,0]},
+ rear:{position:[-13.6,3.8,.15],target:[0,1.35,0]},
+ top:{position:[.2,16,.3],target:[0,.7,0]}
+};
+function setView(name){const v=views[name]||views.threequarter;camera.position.set(...v.position);controls.target.set(...v.target);controls.update();cameraButtons.forEach(b=>b.classList.toggle('selected',b.dataset.view===name));}
+function paint(key){
+ if(!TANK_PAINTS[key]||key===tank.paint)return;
+ scene.remove(tank.group);tank.dispose();tank=createMBT({paint:key});tank.group.position.y=.13;
+ tank.setTurretRotation(manualAngle+THREE.MathUtils.radToDeg(autoAngle));scene.add(tank.group);
+ paintSelect.value=key;swatches.forEach(s=>s.classList.toggle('selected',s.dataset.paint===key));
+}
+paintSelect.addEventListener('change',()=>paint(paintSelect.value));
+swatches.forEach(s=>s.addEventListener('click',()=>paint(s.dataset.paint)));
+slider.addEventListener('input',()=>{manualAngle=Number(slider.value);turretValue.value=manualAngle+'°';turretValue.textContent=manualAngle+'°';tank.setTurretRotation(manualAngle+THREE.MathUtils.radToDeg(autoAngle));});
+orbitButton.addEventListener('click',()=>{autoRotate=!autoRotate;orbitButton.classList.toggle('active',autoRotate);orbitButton.textContent=autoRotate?'AUTO ROTATE':'ROTATION OFF';});
+resetButton.addEventListener('click',()=>{manualAngle=0;autoAngle=0;slider.value='0';turretValue.value='0°';turretValue.textContent='0°';tank.setTurretRotation(0);setView('threequarter');});
+cameraButtons.forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+const observer=new ResizeObserver(resize);observer.observe(host);resize();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-lastFrame)/1000||0,.05);lastFrame=now;if(autoRotate)autoAngle+=dt*.12;tank.setTurretRotation(manualAngle+THREE.MathUtils.radToDeg(autoAngle));controls.update();renderer.render(scene,camera);}
+requestAnimationFrame(frame);
+requestAnimationFrame(()=>requestAnimationFrame(()=>loading.classList.add('hidden')));
