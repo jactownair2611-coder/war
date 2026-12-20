@@ -5,8 +5,8 @@ Browser-based Three.js vehicle-art prototype with four original fictional ground
 ## Collection
 - **MBT-01 “Bastion”** — main battle tank with a detailed angular hull, turret, tracks, and exterior fittings.
 - **MBT-02 “Sentinel”** — a distinct main battle tank with a broad wedge turret and six-wheel-per-side running gear.
-- **MBT-04 “Frontier”** — a fictional 6x6 protected troop transport with passenger-compartment viewports, rear access ramp, a low-profile sensor turret, and two sealed decorative mission-pod casings.
-- **JLARS** — a fictional 6x6 airspace-support truck with cab, flatbed, passive sensor housing, and eight closed decorative cargo canisters in a fixed 2-by-4 layout.
+- **MBT-04 “Frontier”** — a refined 6x6 protected troop transport with sculpted wheel arches, tire tread blocks, visible suspension dress parts, detailed doors and hinges, divided glazing, front fascia, guarded lights, rear ramp hinges, stowage fittings, and a low-profile sensor turret. Its two sealed mission-pod casings remain inert visual props.
+- **JLARS** — a refined 6x6 airspace-support truck with more finished cab glazing, door seams and hardware, windshield wipers, mirrors, tire tread, wheel arches, suspension dress parts, front grille and bumper, deck seams, cargo-bed rails, tie-downs, rear lighting, passive sensor mast, and eight closed decorative cargo canisters in a fixed 2-by-4 layout.
 
 The Frontier's upper equipment and the JLARS canisters are static, nonfunctional visual props. They have no firing, guidance, targeting, or launch mechanics.
 
