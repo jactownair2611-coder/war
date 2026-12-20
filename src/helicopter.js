@@ -109,6 +109,49 @@ export function createAH01(options={}){
   box(fuselage,[.82,.09,.16],[-2.68,1.62,side*.40],m.body,[0,0,-.04]);
   ellipsoid(fuselage,[.12,.07,.13],[-2.68,1.62,side*.48],m.edge);
  }
+ // Short, tapered lateral stub wings with a rounded tip and visible hinge line.
+ const stubWings=new THREE.Group();fuselage.add(stubWings);
+ for(const side of [-1,1]){
+  const wingShape=new THREE.Shape();
+  wingShape.moveTo(.30,0);
+  wingShape.lineTo(.12,.72);
+  wingShape.lineTo(-.10,1.55);
+  wingShape.quadraticCurveTo(-.17,1.91,-.43,2.04);
+  wingShape.lineTo(-.92,2.04);
+  wingShape.quadraticCurveTo(-.80,1.47,-.66,.72);
+  wingShape.lineTo(-.76,0);
+  wingShape.closePath();
+  const wingGeo=new THREE.ExtrudeGeometry(wingShape,{
+   depth:.13,bevelEnabled:true,bevelSegments:3,bevelSize:.045,bevelThickness:.04,steps:1
+  });
+  wingGeo.rotateX(Math.PI/2);
+  const wing=new THREE.Mesh(wingGeo,m.body);
+  wing.position.set(0,1.28,side*.62);wing.scale.z=side;
+  wing.castShadow=wing.receiveShadow=true;stubWings.add(wing);
+  // Reinforced wing root, leading edge and trailing-edge control-surface seam.
+  ellipsoid(stubWings,[.42,.15,.25],[-.22,1.20,side*.78],m.dark,24);
+  tube(stubWings,[[.24,1.31,side*.76],[.08,1.31,side*1.36],[-.16,1.31,side*2.52]],.035,m.edge,false,28);
+  tube(stubWings,[[-.72,1.31,side*.76],[-.63,1.31,side*1.40],[-.48,1.31,side*2.49]],.022,m.dark,false,26);
+  tube(stubWings,[[-.59,1.31,side*1.20],[-.53,1.31,side*1.72],[-.48,1.31,side*2.02]],.018,m.edge,false,18);
+  ellipsoid(stubWings,[.12,.07,.11],[-.68,1.24,side*2.56],m.edge,18);
+ }
+ // Selectable, sealed utility fittings only: sensor housings or rescue-supply capsules.
+ const utilityFit=options.fit||'clean';
+ if(utilityFit==='survey'){
+  for(const side of [-1,1]){
+   ellipsoid(stubWings,[.42,.15,.19],[-.43,1.02,side*1.62],m.dark,28);
+   ellipsoid(stubWings,[.17,.12,.15],[-.43,.98,side*1.82],m.glass,20);
+   ellipsoid(stubWings,[.08,.07,.09],[-.43,.98,side*1.94],m.edge,16);
+   box(stubWings,[.16,.035,.22],[-.43,1.16,side*1.57],m.edge);
+  }
+ }else if(utilityFit==='rescue'){
+  for(const side of [-1,1]){
+   ellipsoid(stubWings,[.48,.20,.24],[-.43,.98,side*1.62],m.body,28);
+   box(stubWings,[.34,.055,.36],[-.43,1.08,side*1.62],m.edge);
+   box(stubWings,[.08,.22,.26],[-.43,.98,side*1.62],m.dark);
+   box(stubWings,[.18,.045,.27],[-.43,.82,side*1.62],m.edge);
+  }
+ }
  // Tapered tail boom, dorsal ridge and fin.
  loftX(fuselage,[
   [-1.86,1.62,.31,.31],[-2.30,1.70,.27,.27],[-3.10,1.86,.22,.22],
@@ -187,10 +230,10 @@ export function createAH01(options={}){
  for(const p of [[-1.7,2.1,.18],[-1.8,2.1,-.18],[1.2,2.16,.2]])tube(fuselage,[p,[p[0],p[1]+.28,p[2]]],.018,m.metal,false,8);
  ellipsoid(fuselage,[.10,.08,.10],[2.32,1.58,.52],m.lamp);
  ellipsoid(fuselage,[.10,.08,.10],[2.32,1.58,-.52],m.red);
- // No weapons, weapon stations, launchers, targeting systems or firing mechanics.
+ // No weapons, weapon stations, launchers, targeting systems or firing mechanics; utility fittings are sealed visual props.
  group.scale.setScalar(.92);
  return {
-  group,name:'AH-01 KESTREL ATTACK HELICOPTER',paint:options.paint||'field',
+  group,name:'AH-01 KESTREL HELICOPTER',paint:options.paint||'field',fit:utilityFit,
   setTurretRotation(){},updateFirstPerson(time=0){
    const t=Number(time)||0;rotor.rotation.y=t*1.65;tailRotor.rotation.z=-t*2.35;
   },
