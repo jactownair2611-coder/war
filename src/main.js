@@ -8,6 +8,7 @@ const loading=document.querySelector('#loadingOverlay');
 const paintSelect=document.querySelector('#paintSelect');
 const paintLabel=document.querySelector('#paintLabel');
 const kitSelect=document.querySelector('#kitSelect');
+const propSelect=document.querySelector('#propSelect');
 const soldierOptions=document.querySelector('#soldierOptions');
 const vehicleSelect=document.querySelector('#vehicleSelect');
 const vehicleModelLabel=document.querySelector('#vehicleModelLabel');
@@ -58,7 +59,7 @@ grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
 
 let activeVehicle='mbt01';
 let autoRotate=true,autoAngle=0,manualAngle=0,lastFrame=0;
-function makeVehicle(name,paintKey){if(name==='inf01')return createINF01({camo:paintKey,kit:kitSelect.value});if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});if(name==='ltv05')return createLTV05({paint:paintKey});return createMBT({paint:paintKey});}
+function makeVehicle(name,paintKey){if(name==='inf01')return createINF01({camo:paintKey,kit:kitSelect.value,prop:propSelect?.value||'survey'});if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});if(name==='ltv05')return createLTV05({paint:paintKey});return createMBT({paint:paintKey});}
 let tank=makeVehicle(activeVehicle,'field');tank.group.position.y=.13;scene.add(tank.group);
 function updateVehicleLabel(){
   const label=activeVehicle==='inf01'?'INF-01 “FIELD SOLDIER”':activeVehicle==='mbt02'?'MBT-02 “SENTINEL”':activeVehicle==='mbt04'?'MBT-04 “FRONTIER”':activeVehicle==='jlars'?'JLARS AIRSPACE SUPPORT TRUCK':activeVehicle==='ltv05'?'LTV-05 “PATHFINDER”':'MBT-01 “BASTION”';
@@ -127,7 +128,13 @@ function paint(key){
 }
 vehicleSelect.addEventListener('change',()=>replaceVehicle(vehicleSelect.value,paintSelect.value));
 paintSelect.addEventListener('change',()=>paint(paintSelect.value));
-kitSelect.addEventListener('change',()=>{if(activeVehicle==='inf01')replaceVehicle('inf01',paintSelect.value);});
+function refreshSoldier(){
+  const wasFirstPerson=cameraButtons.some(b=>b.dataset.view==='firstperson'&&b.classList.contains('selected'));
+  replaceVehicle('inf01',paintSelect.value);
+  if(wasFirstPerson)setView('firstperson');
+}
+kitSelect.addEventListener('change',()=>{if(activeVehicle==='inf01')refreshSoldier();});
+if(propSelect)propSelect.addEventListener('change',()=>{if(activeVehicle==='inf01')refreshSoldier();});
 swatches.forEach(s=>s.addEventListener('click',()=>paint(s.dataset.paint)));
 slider.addEventListener('input',()=>{manualAngle=Number(slider.value);turretValue.value=manualAngle+'°';turretValue.textContent=manualAngle+'°';tank.setTurretRotation(manualAngle+THREE.MathUtils.radToDeg(autoAngle));});
 orbitButton.addEventListener('click',()=>{autoRotate=!autoRotate;orbitButton.classList.toggle('active',autoRotate);orbitButton.textContent=autoRotate?'AUTO ROTATE':'ROTATION OFF';});
