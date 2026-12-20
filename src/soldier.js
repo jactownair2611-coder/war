@@ -105,7 +105,7 @@ function addBoot(g,m,z){
 }
 function buildFirstPersonRig(m){
   const rig=new THREE.Group();
-  const sleeve=m.fabric.clone(),glove=m.rubber;
+  const sleeve=m.fabric,glove=m.rubber;
   capsuleBetween(rig,[-.66,-.78,-1.05],[-.40,-.48,-.82],.105,sleeve);
   capsuleBetween(rig,[.66,-.80,-1.06],[.42,-.47,-.82],.105,sleeve);
   sphere(rig,.12,[-.39,-.46,-.80],glove,[1,.85,.9]);
