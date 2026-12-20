@@ -43,3 +43,136 @@ function turret(root,m){const p=new THREE.Group();p.position.set(-.05,1.87,0);ro
  for(const s of [-1,1]){for(let i=0;i<3;i++){const x=-.3+i*.58;handle(p,[x-.1,.79,s*1.3],[x+.1,.79,s*1.3],m.metal);}for(let i=0;i<6;i++)bolt(p,[-.85+i*.31,.5,s*1.27],m,.022);box(p,[.52,.19,.16],[-1.25,.62,s*1.19],m.dark,[0,0,s*-.08]);tube(p,[[-2.1,.62,s*.85],[-2.16,.88,s*.85],[-1.55,.88,s*.85],[-1.48,.62,s*.85]],.024,m.metal,false,16);tube(p,[[-1.38,.98,s*.52],[-1.42,1.52,s*.58],[-1.46,2.08,s*.62]],.012,m.metal,false,18);}
  box(p,[.78,.16,1.85],[-1.83,.55,0],m.dark);mark(p,[-.05,1.13,1.3],m);return p;}
 export function createMBT(options={}){const key=options.paint||'field',m=materials(key),group=new THREE.Group();group.name='MBT-01 Bastion';group.scale.setScalar(options.scale||1);hull(group,m);track(group,1,m);track(group,-1,m);const turretPivot=turret(group,m);box(group,[.72,.32,.62],[-2.58,2.03,.02],m.armor);box(group,[.54,.05,.48],[-2.58,2.22,.02],m.dark);handle(group,[-2.86,2.22,-.19],[-2.3,2.22,-.19],m.metal,.02);group.traverse(o=>{if(o.isMesh){o.userData.gameAssetPart=true;o.frustumCulled=true;}});return{group,turretPivot,paint:key,materials:m,setTurretRotation(deg){turretPivot.rotation.y=THREE.MathUtils.degToRad(deg);},dispose(){group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});Object.values(m).forEach(v=>v.dispose());}};}
+
+
+// MBT-02 "Sentinel": a second, deliberately distinct fictional vehicle silhouette.
+function sentinelTrack(g,side,m){
+  const z=side*1.72;
+  const pts=[[-2.72,.69,z],[-2.58,.30,z],[-2.22,.16,z],[2.12,.16,z],[2.55,.30,z],[2.74,.69,z],[2.56,1.10,z],[2.12,1.22,z],[-2.12,1.22,z],[-2.56,1.08,z]];
+  const curve=new THREE.CatmullRomCurve3(pts.map(vec),true,'centripetal');
+  const belt=new THREE.Mesh(new THREE.TubeGeometry(curve,112,.175,10,true),m.track);
+  belt.castShadow=belt.receiveShadow=true;g.add(belt);
+  for(let i=0;i<48;i++){
+    const p=curve.getPointAt(i/48),v=curve.getTangentAt(i/48),a=Math.atan2(v.y,v.x);
+    box(g,[.235,.12,.68],[p.x,p.y,z+side*.02],i%5===0?m.trackAlt:m.track,[0,0,a]);
+    box(g,[.105,.035,.44],[p.x,p.y+.067,z+side*.02],m.dark,[0,0,a]);
+  }
+  [-1.88,-1.13,-.38,.38,1.13,1.88].forEach((x,i)=>{
+    const r=i===0||i===5?.46:.425;
+    cyl(g,r,.24,[x,.66,z+side*.07],m.wheel,[Math.PI/2,0,0],28);
+    cyl(g,r*.72,.27,[x,.66,z+side*.19],m.wheelInner,[Math.PI/2,0,0],24);
+    cyl(g,r*.28,.285,[x,.66,z+side*.23],m.hub,[Math.PI/2,0,0],18);
+    cyl(g,r*.13,.30,[x,.66,z+side*.25],m.bolt,[Math.PI/2,0,0],12);
+    for(let j=0;j<10;j++){const a=j*Math.PI*2/10;ball(g,.019,[x+Math.cos(a)*r*.49,.66+Math.sin(a)*r*.49,z+side*.265],m.bolt,[1,1,.65]);}
+  });
+  [-1.48,0,1.48].forEach(x=>cyl(g,.145,.19,[x,1.13,z],m.wheelInner,[Math.PI/2,0,0],18));
+}
+function sentinelHull(root,m){
+  const g=new THREE.Group();root.add(g);
+  profile(g,[[-3.5,.83],[-3.32,1.29],[-2.93,1.65],[2.36,1.65],[3.18,1.36],[3.48,.88]],3.08,m.hull,.11);
+  box(g,[5.8,.34,2.72],[-.02,.88,0],m.dark);
+  profile(g,[[-3.40,1.02],[-3.18,1.48],[-2.56,1.73],[-1.66,1.73],[-1.38,1.58]],2.70,m.armor,.045);
+  profile(g,[[1.22,1.62],[2.55,1.55],[3.42,.91],[3.04,1.34],[2.40,1.48]],2.65,m.edge,.045);
+  box(g,[3.6,.12,2.50],[-.25,1.72,0],m.edge);
+  for(const s of [-1,1]){
+    const z=s*1.69;
+    box(g,[5.18,.30,.19],[-.02,1.25,z],m.dark);
+    for(let i=0;i<7;i++){
+      const x=-2.48+i*.77;
+      profile(g,[[x-.30,.91],[x-.24,1.43],[x+.22,1.48],[x+.31,.94]],.14,m.armor,.018).position.z=z+s*.10;
+      bolt(g,[x-.15,1.39,z+s*.20],m,.025);bolt(g,[x+.15,1.39,z+s*.20],m,.025);
+    }
+    box(g,[.42,.31,.16],[-2.92,.92,z+s*.10],m.rubber,[0,0,-.14]);
+    box(g,[.42,.31,.16],[2.93,.92,z+s*.10],m.rubber,[0,0,.14]);
+    for(let i=0;i<5;i++)box(g,[.42,.055,.025],[-1.88+i*.92,1.04,z+s*.205],m.dark,[0,0,(i%2?1:-1)*.035]);
+    // Low-profile stowage rails and tie-down handles.
+    handle(g,[-2.05,1.78,s*1.27],[-1.58,1.78,s*1.27],m.metal);
+    handle(g,[1.30,1.73,s*1.28],[1.78,1.73,s*1.28],m.metal);
+    box(g,[.48,.36,.40],[-2.63,1.56,s*1.03],m.armor);
+    box(g,[.40,.055,.34],[-2.63,1.76,s*1.03],m.dark);
+    for(let i=0;i<3;i++)bolt(g,[-2.78+i*.15,1.63,s*1.25],m,.022);
+    // Paired front lamps and rear marker blocks.
+    box(g,[.22,.20,.12],[3.15,1.20,s*1.19],m.dark);
+    box(g,[.12,.12,.07],[3.23,1.22,s*1.25],m.lamp);
+    box(g,[.25,.18,.12],[-3.18,1.13,s*1.20],m.dark);
+    box(g,[.13,.12,.07],[-3.27,1.15,s*1.25],m.tail);
+  }
+  // Engine access deck with recessed vent panels and repeated louvre strips.
+  box(g,[1.72,.10,2.18],[-2.22,1.77,0],m.dark);
+  for(const s of [-1,1]){
+    box(g,[1.12,.045,.78],[-2.22,1.84,s*.53],m.armor);
+    for(let i=0;i<8;i++)box(g,[.88,.025,.045],[-2.22,1.88,-.25+i*.075*s],m.metal);
+  }
+  for(let i=0;i<5;i++)box(g,[.20,.11,1.35],[1.83+i*.18,1.69,0],m.dark);
+  box(g,[.62,.22,2.12],[-3.06,1.42,0],m.armor);
+  for(const s of [-1,1]){
+    cyl(g,.13,.16,[-3.28,1.36,s*.83],m.metal,[Math.PI/2,0,0],16);
+    tube(g,[[-3.34,.93,s*1.05],[-3.52,.75,s*1.05],[-3.42,.66,s*1.05]],.035,m.metal,false,10);
+    mark(g,[2.55,1.50,s*1.49],m);
+  }
+  // Front glacis access plates and small panel hardware.
+  box(g,[.62,.08,1.88],[2.63,1.56,0],m.dark,[0,0,-.16]);
+  for(let s of [-1,1])for(let i=0;i<4;i++)bolt(g,[2.42+i*.14,1.58,s*1.02],m,.022);
+  return g;
+}
+function sentinelTurret(root,m){
+  const p=new THREE.Group();p.position.set(-.10,1.75,0);root.add(p);
+  cyl(p,1.43,.23,[0,.08,0],m.dark,[0,0,0],48);
+  cyl(p,1.33,.14,[0,.22,0],m.metal,[0,0,0],48);
+  cyl(p,1.22,.10,[0,.31,0],m.edge,[0,0,0],48);
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2;cyl(p,.022,.026,[Math.cos(a)*1.29,.32,Math.sin(a)*1.29],m.bolt,[0,0,0],8);}
+  profile(p,[[-1.92,.28],[-1.63,.77],[-1.06,1.18],[.66,1.18],[1.57,.82],[1.93,.32]],2.62,m.hull,.13);
+  box(p,[2.44,.12,1.72],[-.03,1.18,0],m.armor,[0,0,-.015]);
+  profile(p,[[-1.52,.78],[-.92,1.27],[.75,1.27],[1.43,.83],[.96,.76],[-1.20,.76]],2.35,m.edge,.035);
+  for(const s of [-1,1]){
+    profile(p,[[-1.28,.38],[-.88,.94],[.84,.91],[1.48,.48],[1.25,.22],[-1.1,.22]],.26,m.armor,.035).position.z=s*1.17;
+    for(let i=0;i<6;i++)bolt(p,[-.98+i*.36,.59,s*1.32],m,.022);
+    box(p,[.43,.32,.16],[-1.31,.78,s*1.10],m.dark);
+    box(p,[.28,.12,.08],[-1.31,.84,s*1.20],m.glass);
+    // Compact side-mounted sensor cheek.
+    box(p,[.40,.24,.22],[.91,.91,s*1.22],m.dark);
+    box(p,[.22,.12,.08],[.91,.93,s*1.35],m.glass);
+    handle(p,[-.52,.83,s*1.36],[-.18,.83,s*1.36],m.metal);
+  }
+  // Main barrel is a static visual prop with layered collar geometry.
+  cyl(p,.38,.52,[1.58,.70,0],m.dark,[0,0,-Math.PI/2],32);
+  cyl(p,.29,.20,[1.91,.70,0],m.edge,[0,0,-Math.PI/2],32);
+  cyl(p,.17,2.78,[3.31,.70,0],m.metal,[0,0,-Math.PI/2],24);
+  cyl(p,.20,.40,[2.65,.70,0],m.dark,[0,0,-Math.PI/2],24);
+  cyl(p,.19,.10,[4.66,.70,0],m.edge,[0,0,-Math.PI/2],24);
+  cyl(p,.20,.15,[4.78,.70,0],m.dark,[0,0,-Math.PI/2],24);
+  // Commander cupola and a nonfunctional machine-gun silhouette prop.
+  cyl(p,.48,.20,[-.88,1.30,-.30],m.dark,[0,0,0],32);
+  cyl(p,.39,.17,[-.88,1.44,-.30],m.armor,[0,0,0],32);
+  hatch(p,[-1.32,1.40,.42],.48,m);
+  hatch(p,[-1.32,1.40,-.93],.48,m);
+  cyl(p,.18,.24,[-.82,1.62,-.30],m.metal,[0,0,0],20);
+  box(p,[.55,.46,.12],[-.83,1.91,-.30],m.armor,[0,0,-.08]);
+  box(p,[.35,.22,.10],[-.78,2.16,-.30],m.dark);
+  cyl(p,.055,.76,[-.30,2.18,-.30],m.metal,[0,0,-Math.PI/2],14);
+  cyl(p,.076,.11,[.11,2.18,-.30],m.dark,[0,0,-Math.PI/2],14);
+  box(p,[.17,.14,.20],[-.82,2.28,-.30],m.glass);
+  const gunProp=new THREE.Group();gunProp.name='Nonfunctional machine-gun visual prop';gunProp.userData.cosmeticOnly=true;p.add(gunProp);
+  // Roof details, rear bustle, handles, and aerials.
+  box(p,[.90,.24,1.42],[-1.82,.59,0],m.dark);
+  box(p,[.78,.10,1.30],[-1.86,.76,0],m.armor);
+  for(const s of [-1,1]){
+    tube(p,[[-2.18,.57,s*.65],[-2.22,.94,s*.65],[-1.54,.94,s*.65],[-1.48,.57,s*.65]],.025,m.metal,false,16);
+    tube(p,[[-1.58,1.02,s*.58],[-1.60,1.52,s*.60],[-1.63,2.02,s*.62]],.012,m.metal,false,18);
+  }
+  for(let i=0;i<8;i++)bolt(p,[-.45+i*.22,1.30,1.20],m,.021);
+  mark(p,[.12,1.29,1.32],m);
+  return p;
+}
+export function createMBT02(options={}){
+  const key=options.paint||'field',m=materials(key),group=new THREE.Group();
+  group.name='MBT-02 Sentinel';group.scale.setScalar(options.scale||1);
+  sentinelHull(group,m);sentinelTrack(group,1,m);sentinelTrack(group,-1,m);
+  const turretPivot=sentinelTurret(group,m);
+  group.traverse(o=>{if(o.isMesh){o.userData.gameAssetPart=true;o.frustumCulled=true;}});
+  return{
+    group,turretPivot,paint:key,name:'MBT-02 Sentinel',
+    setTurretRotation(degrees){turretPivot.rotation.y=THREE.MathUtils.degToRad(degrees);},
+    dispose(){group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});Object.values(m).forEach(v=>v.dispose());}
+  };
+}
