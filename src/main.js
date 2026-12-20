@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createMBT, createMBT02, createMBT04, createJLARS, createLTV05, TANK_PAINTS } from './tank.js';
-import { createINF01, SOLDIER_CAMOUFLAGE } from './soldier.js';
+import { createINF01, SOLDIER_CAMOUFLAGE, PROP_FINISHES } from './soldier.js';
 
 const host=document.querySelector('#canvasHost');
 const loading=document.querySelector('#loadingOverlay');
@@ -9,6 +9,7 @@ const paintSelect=document.querySelector('#paintSelect');
 const paintLabel=document.querySelector('#paintLabel');
 const kitSelect=document.querySelector('#kitSelect');
 const propSelect=document.querySelector('#propSelect');
+const propFinishSelect=document.querySelector('#propFinishSelect');
 const soldierOptions=document.querySelector('#soldierOptions');
 const vehicleSelect=document.querySelector('#vehicleSelect');
 const vehicleModelLabel=document.querySelector('#vehicleModelLabel');
@@ -59,7 +60,7 @@ grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
 
 let activeVehicle='mbt01';
 let autoRotate=true,autoAngle=0,manualAngle=0,lastFrame=0;
-function makeVehicle(name,paintKey){if(name==='inf01')return createINF01({camo:paintKey,kit:kitSelect.value,prop:propSelect?.value||'survey'});if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});if(name==='ltv05')return createLTV05({paint:paintKey});return createMBT({paint:paintKey});}
+function makeVehicle(name,paintKey){if(name==='inf01')return createINF01({camo:paintKey,kit:kitSelect.value,prop:propSelect?.value||'assault',propFinish:propFinishSelect?.value||'graphite'});if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});if(name==='ltv05')return createLTV05({paint:paintKey});return createMBT({paint:paintKey});}
 let tank=makeVehicle(activeVehicle,'field');tank.group.position.y=.13;scene.add(tank.group);
 function updateVehicleLabel(){
   const label=activeVehicle==='inf01'?'INF-01 “FIELD SOLDIER”':activeVehicle==='mbt02'?'MBT-02 “SENTINEL”':activeVehicle==='mbt04'?'MBT-04 “FRONTIER”':activeVehicle==='jlars'?'JLARS AIRSPACE SUPPORT TRUCK':activeVehicle==='ltv05'?'LTV-05 “PATHFINDER”':'MBT-01 “BASTION”';
@@ -135,6 +136,7 @@ function refreshSoldier(){
 }
 kitSelect.addEventListener('change',()=>{if(activeVehicle==='inf01')refreshSoldier();});
 if(propSelect)propSelect.addEventListener('change',()=>{if(activeVehicle==='inf01')refreshSoldier();});
+if(propFinishSelect)propFinishSelect.addEventListener('change',()=>{if(activeVehicle==='inf01')refreshSoldier();});
 swatches.forEach(s=>s.addEventListener('click',()=>paint(s.dataset.paint)));
 slider.addEventListener('input',()=>{manualAngle=Number(slider.value);turretValue.value=manualAngle+'°';turretValue.textContent=manualAngle+'°';tank.setTurretRotation(manualAngle+THREE.MathUtils.radToDeg(autoAngle));});
 orbitButton.addEventListener('click',()=>{autoRotate=!autoRotate;orbitButton.classList.toggle('active',autoRotate);orbitButton.textContent=autoRotate?'AUTO ROTATE':'ROTATION OFF';});
@@ -142,6 +144,6 @@ resetButton.addEventListener('click',()=>{manualAngle=0;autoAngle=0;slider.value
 cameraButtons.forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 const observer=new ResizeObserver(resize);observer.observe(host);resize();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-lastFrame)/1000||0,.05);lastFrame=now;if(autoRotate&&activeVehicle!=='inf01')autoAngle+=dt*.12;tank.setTurretRotation(manualAngle+THREE.MathUtils.radToDeg(autoAngle));if(controls.enabled)controls.update();renderer.render(scene,camera);}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-lastFrame)/1000||0,.05);lastFrame=now;if(autoRotate&&activeVehicle!=='inf01')autoAngle+=dt*.12;tank.updateFirstPerson?.(now*.001);tank.setTurretRotation(manualAngle+THREE.MathUtils.radToDeg(autoAngle));if(controls.enabled)controls.update();renderer.render(scene,camera);}
 requestAnimationFrame(frame);
 requestAnimationFrame(()=>requestAnimationFrame(()=>loading.classList.add('hidden')));
