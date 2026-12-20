@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#151a18">
+  <meta name="description" content="WAR vehicle workshop: inspect the fictional MBT-01 Bastion tank model.">
+  <title>WAR — MBT-01 Bastion</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">W</div><div><div class="brand-name">WAR<span>.</span></div><div class="brand-sub">VEHICLE WORKSHOP / PROTOTYPE 001</div></div></div>
+    <div class="status"><i></i> 3D ASSET VIEWER <b>/</b> MBT-01</div>
+  </header>
+  <section class="intro">
+    <div class="eyebrow">GROUND VEHICLE COLLECTION — CONCEPT SERIES</div>
+    <h1>MAIN BATTLE TANK<span>.</span></h1>
+    <p>Meet the MBT-01 “Bastion”, an original fictional armored vehicle prototype. Inspect its layered exterior, track assemblies, turret details, and alternate finishes.</p>
+  </section>
+  <section class="layout">
+    <div class="viewer">
+      <div class="viewer-head"><div><i></i> LIVE MODEL VIEW</div><div class="toolbar"><button id="orbitButton" class="active">AUTO ROTATE</button><button id="resetButton">RESET VIEW</button></div></div>
+      <div id="canvasHost" class="canvas">
+        <div id="loadingOverlay" class="loading"><div class="spinner"></div> ASSEMBLING VEHICLE</div>
+        <div class="hint">DRAG TO ORBIT <b>•</b> SCROLL TO ZOOM <b>•</b> RIGHT-DRAG TO PAN</div>
+        <div class="axis">X / FRONT <b>—</b> Z / WIDTH</div>
+      </div>
+      <div class="viewer-foot"><span>MODEL: MBT-01 “BASTION”</span><span>PROCEDURAL EXTERIOR <i></i> REAL-TIME RENDER</span></div>
+    </div>
+    <aside class="panel">
+      <div class="section-head">01 / CONFIGURATION <span></span></div>
+      <label for="paintSelect">EXTERIOR FINISH</label>
+      <select id="paintSelect"><option value="field">FIELD OLIVE</option><option value="desert">DRYLAND TAN</option><option value="winter">WINTER GREY</option><option value="urban">URBAN GRAPHITE</option></select>
+      <div class="swatches">
+        <button class="swatch selected" data-paint="field" aria-label="Field olive" style="--paint:#596748"></button>
+        <button class="swatch" data-paint="desert" aria-label="Dryland tan" style="--paint:#9d8964"></button>
+        <button class="swatch" data-paint="winter" aria-label="Winter grey" style="--paint:#89938d"></button>
+        <button class="swatch" data-paint="urban" aria-label="Urban graphite" style="--paint:#46504c"></button>
+      </div>
+      <hr>
+      <div class="section-head">02 / TURRET DISPLAY <span></span></div>
+      <div class="slider-label"><label for="turretSlider">VISUAL ROTATION</label><output id="turretValue">0°</output></div>
+      <input id="turretSlider" type="range" min="-180" max="180" value="0" step="1">
+      <div class="ends"><span>−180°</span><span>0°</span><span>+180°</span></div>
+      <p class="note">Cosmetic articulation for model inspection. No weapon or targeting simulation is included.</p>
+      <hr>
+      <div class="section-head">03 / CAMERA PRESETS <span></span></div>
+      <div class="camera-grid">
+        <button class="selected" data-view="threequarter">3/4 VIEW</button><button data-view="side">SIDE</button>
+        <button data-view="front">FRONT</button><button data-view="rear">REAR</button><button class="wide" data-view="top">TOP</button>
+      </div>
+      <hr>
+      <div class="section-head">04 / MODEL DETAILS <span></span></div>
+      <div class="details">
+        <div><b>01</b><span>Layered hull and turret armor shapes</span><em>BUILT</em></div>
+        <div><b>02</b><span>Individual track shoes and road wheels</span><em>BUILT</em></div>
+        <div><b>03</b><span>Hatches, sensors, lights and grab handles</span><em>BUILT</em></div>
+        <div><b>04</b><span>Paint variants and surface hardware</span><em>BUILT</em></div>
+      </div>
+      <div class="disclaimer">FICTIONAL GAME ASSET <b>•</b> NOT AN ENGINEERING BLUEPRINT</div>
+    </aside>
+  </section>
+  <footer><span>WAR / VEHICLE DEVELOPMENT</span><span>MBT-01 BASTION <i></i> CONCEPT BUILD 0.1.0</span></footer>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
