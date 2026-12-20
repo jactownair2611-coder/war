@@ -74,6 +74,7 @@ function replaceVehicle(nextVehicle=activeVehicle,nextPaint=paintSelect.value){
   swatches.forEach(s=>s.classList.toggle('selected',s.dataset.paint===nextPaint));
   updateVehicleLabel();
 }
+updateVehicleLabel();
 const views={
  threequarter:{position:[9.5,6.3,10.4],target:[0,1.55,0]},
  side:{position:[.2,3.4,13.7],target:[0,1.2,0]},
