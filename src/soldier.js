@@ -103,18 +103,84 @@ function addBoot(g,m,z){
     tube(g,[[.13-i*.035,.22,z-.07],[.17-i*.035,.25,z],[.13-i*.035,.22,z+.07]],.009,m.metal,6);
   }
 }
-function buildFirstPersonRig(m){
+function buildFirstPersonRig(m,propType='survey'){
   const rig=new THREE.Group();
   const sleeve=m.fabric,glove=m.rubber;
-  capsuleBetween(rig,[-.66,-.78,-1.05],[-.40,-.48,-.82],.105,sleeve);
-  capsuleBetween(rig,[.66,-.80,-1.06],[.42,-.47,-.82],.105,sleeve);
-  sphere(rig,.12,[-.39,-.46,-.80],glove,[1,.85,.9]);
-  sphere(rig,.12,[.41,-.45,-.80],glove,[1,.85,.9]);
-  // Clearly fictional survey/scanner device, not a firearm-shaped prop.
-  box(rig,[.25,.31,.055],[.42,-.34,-.93],m.webbing,[0,0,-.12]);
-  box(rig,[.19,.22,.012],[.42,-.33,-.896],m.screen,[0,0,-.12]);
-  box(rig,[.11,.025,.014],[.42,-.23,-.886],m.armorEdge,[0,0,-.12]);
-  for(let i=0;i<3;i++)box(rig,[.035,.025,.014],[.36+i*.06,-.48,-.885],m.metal);
+
+  // Forearms, reinforced cuffs and gloves remain fixed to the camera in first-person view.
+  capsuleBetween(rig,[-.66,-.78,-1.05],[-.43,-.49,-.83],.115,sleeve);
+  capsuleBetween(rig,[.66,-.80,-1.06],[.43,-.48,-.83],.115,sleeve);
+  for(const side of [-1,1]){
+    const x=side*.43;
+    capsuleBetween(rig,[x,-.51,-.84],[x*1.02,-.43,-.88],.092,glove);
+    box(rig,[.20,.075,.16],[x,-.56,-.83],m.webbing,[0,0,side*.10]);
+    box(rig,[.17,.035,.17],[x,-.52,-.83],m.armorEdge,[0,0,side*.10]);
+    sphere(rig,.10,[x,-.42,-.88],glove,[1,.78,1.12]);
+    for(let i=0;i<4;i++){
+      const fingerX=x+side*(i-1.5)*.038;
+      capsuleBetween(rig,[fingerX,-.43,-.88],[fingerX+side*.012,-.51,-.91],.022,glove);
+      sphere(rig,.022,[fingerX+side*.012,-.51,-.91],m.armor,[1,1,.8]);
+    }
+    capsuleBetween(rig,[x+side*.08,-.42,-.87],[x+side*.12,-.48,-.90],.026,glove);
+    for(let i=0;i<3;i++)box(rig,[.025,.03,.018],[x+(i-1)*.045,-.41,-.805],m.armorEdge);
+  }
+
+  // Four distinctly shaped, nonfunctional field instruments. None is a firearm replica.
+  const device=new THREE.Group();
+  device.position.set(.39,-.37,-.98);
+  device.rotation.set(-.05,-.08,-.10);
+  rig.add(device);
+
+  const face=(x,y,z,w,h,material)=>box(device,[w,h,.012],[x,y,z],material);
+  const cylinder=(radius,depth,pos,material)=> {
+    const o=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,depth,20),material);
+    o.position.set(...pos);o.rotation.x=Math.PI/2;o.castShadow=o.receiveShadow=true;device.add(o);return o;
+  };
+
+  if(propType==='thermal'){
+    // Palm-sized environmental sensor with a broad sensor face and two optical windows.
+    box(device,[.27,.21,.14],[0,0,0],m.webbing);
+    box(device,[.23,.17,.035],[0,0,.085],m.armor);
+    cylinder(.052,.018,[-.065,.018,.112],m.glass);
+    cylinder(.031,.020,[.065,.018,.112],m.screen);
+    box(device,[.12,.025,.018],[0,-.075,.112],m.armorEdge);
+    for(let i=0;i<4;i++)box(device,[.025,.018,.018],[-.075+i*.05,-.12,.08],m.metal);
+    box(device,[.06,.035,.025],[0,.13,.04],m.edge);
+  }else if(propType==='diagnostic'){
+    // Rugged maintenance reader with a large display, sealed controls and a short tether.
+    box(device,[.30,.25,.10],[0,0,0],m.webbing);
+    box(device,[.26,.20,.025],[0,.015,.062],m.armor);
+    face(0,.015,.078,.205,.12,m.screen);
+    face(0,.102,.078,.17,.012,m.edge);
+    for(let i=0;i<3;i++)box(device,[.035,.025,.018],[-.075+i*.075,-.105,.07],m.metal);
+    cylinder(.024,.018,[.105,-.075,.06],m.edge);
+    tube(device,[[.13,-.10,-.02],[.20,-.16,-.08],[.18,-.23,-.13]],.012,m.metal,12);
+    box(device,[.06,.045,.025],[-.11,.13,.025],m.armorEdge);
+  }else if(propType==='beacon'){
+    // Compact emergency locator beacon with a protected cap and visible status lamps.
+    box(device,[.22,.27,.12],[0,0,0],m.webbing);
+    box(device,[.18,.21,.025],[0,-.015,.072],m.armor);
+    box(device,[.12,.055,.018],[0,.075,.09],m.edge);
+    for(let i=0;i<3;i++){
+      box(device,[.025,.025,.018],[-.055+i*.055,-.03,.091],m.screen);
+    }
+    box(device,[.11,.035,.02],[0,-.105,.09],m.metal);
+    cylinder(.026,.025,[0,.17,.025],m.armorEdge);
+    box(device,[.08,.045,.03],[0,.145,.025],m.dark||m.webbing);
+  }else{
+    // Default survey slate: unmistakably a flat handheld mapping instrument.
+    box(device,[.27,.34,.065],[0,0,0],m.webbing);
+    box(device,[.245,.30,.025],[0,0,.046],m.armor);
+    face(0,.015,.064,.195,.205,m.screen);
+    face(0,.127,.064,.195,.018,m.edge);
+    face(0,-.112,.064,.195,.018,m.edge);
+    for(let i=0;i<3;i++)box(device,[.028,.028,.018],[-.065+i*.065,-.148,.065],m.metal);
+    box(device,[.11,.025,.018],[0,.175,.047],m.armorEdge);
+    for(let i=0;i<4;i++)box(device,[.018,.035,.012],[-.135+i*.09,-.02,.048],m.metal);
+    box(device,[.045,.045,.025],[.17,.12,.018],m.edge);
+  }
+  device.traverse(o=>{if(o.isMesh)o.userData.cosmeticOnly=true;});
+  rig.userData.handheldProp=propType;
   return rig;
 }
 
@@ -251,7 +317,46 @@ export function createINF01(options={}){
     for(let i=0;i<3;i++)box(group,[.03,.035,.17],[.09,.76-i*.055,side*.21],m.webbing);
   }
 
-  const firstPersonRig=buildFirstPersonRig(m);
+  // Extra visual finish: helmet rim, mounting rails, armor seams and role-neutral field gear.
+  for(const side of [-1,1]){
+    tube(group,[[-.13,1.94,side*.10],[-.09,2.025,side*.16],[.04,2.045,side*.17],[.16,1.98,side*.10]],.014,m.armorEdge,16);
+    box(group,[.24,.055,.055],[-.015,1.91,side*.19],m.webbing,[0,0,side*.08]);
+    box(group,[.08,.12,.04],[.08,1.83,side*.205],m.metal);
+    for(let i=0;i<3;i++)box(group,[.035,.025,.025],[-.08+i*.07,1.96,side*.20],m.armorEdge);
+    // Shoulder identification panel and stitched border are blank, so insignia can be customized later.
+    box(group,[.045,.14,.18],[.205,1.48,side*.405],m.webbing,[0,0,side*.12]);
+    box(group,[.018,.095,.13],[.232,1.48,side*.423],m.patch,[0,0,side*.12]);
+    for(let i=0;i<4;i++)box(group,[.02,.018,.15],[.245,1.40+i*.052,side*.42],m.armorEdge);
+    // Forearm cuff, glove back plate and strap retainers.
+    box(group,[.17,.065,.19],[.285,1.00,side*.43],m.webbing);
+    box(group,[.12,.045,.15],[.32,.99,side*.43],m.armorEdge);
+    // Additional boot toe cap, eyelets and sole tread blocks.
+    box(group,[.25,.075,.20],[.245,.17,side*.145],m.rubber);
+    for(let i=0;i<4;i++){
+      sphere(group,.014,[.08+i*.045,.235,side*.235],m.metal,[1,.8,1]);
+      box(group,[.045,.025,.06],[.06+i*.07,.055,side*.145],m.armorEdge);
+    }
+  }
+  // Backpack lid, compression straps, blank ID plate and hydration hose.
+  box(group,[.32,.12,.36],[-.36,1.60,0],m.armor);
+  box(group,[.24,.045,.29],[-.39,1.68,0],m.armorEdge);
+  box(group,[.12,.11,.19],[-.54,1.46,0],m.webbing);
+  for(const side of [-1,1]){
+    addStrap(group,[-.29,1.55,side*.17],[-.50,1.08,side*.17],.055,m.armorEdge);
+    box(group,[.035,.22,.045],[-.52,1.32,side*.18],m.metal);
+  }
+  tube(group,[[-.39,1.59,-.18],[-.23,1.73,-.23],[-.05,1.69,-.28],[.02,1.52,-.30]],.018,m.metal,18);
+  // Collar, upper chest seams, modular buckle faces and closed utility containers.
+  box(group,[.16,.11,.43],[.02,1.58,0],m.fabricDark);
+  for(const side of [-1,1]){
+    box(group,[.06,.045,.15],[.285,1.53,side*.18],m.armorEdge);
+    box(group,[.04,.04,.09],[.29,1.48,side*.18],m.metal);
+    for(let row=0;row<3;row++)box(group,[.025,.035,.095],[.49,1.38-row*.13,side*.12],m.armorEdge);
+  }
+  addPouch(group,m,[-.38,.91,-.30],[.18,.16,.14],false);
+  addPouch(group,m,[-.38,.91,.30],[.18,.16,.14],false);
+
+  const firstPersonRig=buildFirstPersonRig(m,options.prop||'survey');
   group.traverse(o=>{if(o.isMesh){o.userData.cosmeticOnly=true;o.userData.gameAssetPart=true;}});
   return {
     group,firstPersonRig,paint:camo,kit,name:'INF-01 Field Soldier',turretPivot:null,
