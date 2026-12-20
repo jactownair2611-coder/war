@@ -1,6 +1,10 @@
-# WAR — MBT-01 “Bastion”
+# WAR — MBT Vehicle Workshop
 
-A browser-based Three.js vehicle-art prototype for a future game. The first vehicle is an original fictional main battle tank with a detailed procedural exterior and an interactive inspection viewer.
+A browser-based Three.js vehicle-art prototype for a future game. The collection currently contains two original fictional main battle tank exterior models.
+
+## Vehicles
+- **MBT-01 “Bastion”** — angular hull, layered turret, detailed track assemblies, engine deck, hatches, and visual turret rotation.
+- **MBT-02 “Sentinel”** — a distinct low-profile hull and broad wedge turret, six-wheel track layout, modular side panels, rear stowage, sensor housings, and a small nonfunctional machine-gun visual prop at the commander station.
 
 ## Run locally
 Serve this folder with a local web server (ES modules do not work reliably from file://):
@@ -11,17 +15,13 @@ Open http://localhost:8000.
 
 ## Viewer controls
 - Drag to orbit; scroll to zoom; right-drag to pan.
-- Use camera presets to inspect the front, side, rear, top, or three-quarter view.
-- Switch between field olive, dryland tan, winter grey, and urban graphite.
+- Use camera presets for front, side, rear, top, and three-quarter inspection.
+- Switch between the Bastion and Sentinel using **Vehicle Platform**.
+- Choose field olive, dryland tan, winter grey, or urban graphite.
 - Use the turret display slider to rotate the turret visually, or toggle automatic display rotation.
 
-## Reusable asset
-src/tank.js exports createMBT({ paint, scale }). It returns a Three.js group, a turret pivot, paint/material metadata, a visual turret-rotation setter, and a dispose method.
+## Reusable assets
+- `src/tank.js` exports `createMBT({ paint, scale })` and `createMBT02({ paint, scale })`.
+- Each factory returns a Three.js group, turret pivot, paint metadata, visual turret-rotation setter, and dispose method.
 
-## Project layout
-- index.html — viewer UI and import map
-- styles.css — responsive workshop interface
-- src/main.js — Three.js scene, camera, lighting, and controls
-- src/tank.js — procedural MBT-01 model
-
-The tank is a fictional visual game asset, not a replica or engineering blueprint. The barrel and other weapon-like exterior elements are nonfunctional props; the project does not model weapon employment, targeting, armor performance, or real-world vehicle operation.
+All vehicles are fictional visual game assets, not engineering blueprints. Barrel and machine-gun-shaped parts are nonfunctional exterior props. The project does not model weapon employment, targeting, armor performance, or real-world vehicle operation.
