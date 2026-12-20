@@ -361,6 +361,24 @@ function frontierTurretDetails(p,m){
   box(p,[.25,.07,.18],[.20,1.12,-.42],m.glass);
   tube(p,[[-.98,.72,-.72],[-1.13,1.24,-.76],[-1.15,1.47,-.77]],.012,m.metal,false,16);
 }
+
+function frontierCappedUtilityModule(p,m){
+  // Sealed, blank-faced turret equipment housing; this is not a weapon or barrel.
+  const h=new THREE.Group();
+  h.position.set(.94,.82,0);
+  p.add(h);
+  box(h,[.62,.40,.92],[0,0,0],m.dark);
+  box(h,[.10,.33,.82],[.34,0,0],m.armor);
+  box(h,[.045,.27,.70],[.405,0,0],m.edge);
+  box(h,[.16,.055,.74],[.10,.225,0],m.metal);
+  box(h,[.16,.055,.74],[.10,-.225,0],m.metal);
+  for(const y of [-.115,.115])for(const z of [-.29,.29])bolt(h,[.438,y,z],m,.018);
+  for(const s of [-1,1]){
+    box(h,[.18,.16,.08],[-.12,.02,s*.50],m.metal);
+    bolt(h,[-.12,.02,s*.55],m,.018);
+  }
+}
+
 export function createMBT04(options={}){
   const key=options.paint||'field',m=materials(key),group=new THREE.Group();
   group.name='MBT-04 Frontier';group.scale.setScalar(options.scale||1);
@@ -368,6 +386,7 @@ export function createMBT04(options={}){
   frontierHullDetails(group,m);
   const turretPivot=frontierSensorTurret(group,m);
   frontierTurretDetails(turretPivot,m);
+  frontierCappedUtilityModule(turretPivot,m);
   group.traverse(o=>{if(o.isMesh){o.userData.gameAssetPart=true;o.userData.cosmeticOnly=true;o.frustumCulled=true;}});
   return{group,turretPivot,paint:key,name:'MBT-04 Frontier',
     setTurretRotation(degrees){turretPivot.rotation.y=THREE.MathUtils.degToRad(degrees);},
@@ -583,3 +602,146 @@ export function createJLARS(options={}){
   return{group,turretPivot:null,paint:key,name:'JLARS Airspace Support Truck',
     setTurretRotation(){},dispose(){group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});Object.values(m).forEach(v=>v.dispose());}};
 }
+
+// LTV-05 Pathfinder: fictional, non-weaponized 4x4 light utility transport.
+export function createLTV05(options={}){
+  const key=options.paint||'field',m=materials(key),group=new THREE.Group();
+  group.name='LTV-05 Pathfinder';group.scale.setScalar(options.scale||1);
+
+  // Ladder-frame chassis, protective lower body and compact front bonnet.
+  box(group,[4.35,.34,1.72],[0,.79,0],m.dark);
+  box(group,[3.92,.16,1.92],[0,1.02,0],m.metal);
+  profile(group,[[-2.25,.72],[-2.16,1.18],[-1.62,1.44],[1.62,1.44],[2.16,1.16],[2.28,.72]],1.92,m.hull,.075);
+  box(group,[1.18,.24,1.92],[1.42,1.48,0],m.armor);
+  box(group,[.88,.08,1.76],[1.48,1.62,0],m.edge);
+  box(group,[.58,.07,1.48],[1.42,1.68,0],m.dark);
+  for(const side of [-1,1]){
+    box(group,[.06,.26,.62],[1.55,1.70,side*.59],m.metal);
+    box(group,[.07,.20,.12],[1.86,1.48,side*.72],m.dark);
+    box(group,[.05,.13,.08],[1.90,1.49,side*.77],m.lamp);
+  }
+
+  // Four-wheel running gear with visible hubs, tread, arches and suspension dressing.
+  for(const side of [-1,1]){
+    const z=side*1.03,outer=side*1.22;
+    for(const x of [-1.43,1.38]){
+      visualWheel(group,x,z,side,m,.49);
+      const pts=[];
+      for(let i=0;i<=14;i++){
+        const a=Math.PI*i/14;
+        pts.push([x+Math.cos(a)*.59,.66+Math.sin(a)*.59,outer]);
+      }
+      tube(group,pts,.055,m.dark,false,28);
+      tube(group,[[x-.24,.43,side*.78],[x-.08,.60,side*.92],[x+.20,.86,side*1.02]],.055,m.metal,false,14);
+      tube(group,[[x-.18,.86,side*.80],[x+.02,.76,side*.94],[x+.22,.48,side*1.02]],.045,m.dark,false,14);
+      for(const a of [.35,.85,1.35,1.80,2.30,2.80]){
+        bolt(group,[x+Math.cos(a)*.60,.66+Math.sin(a)*.60,outer+side*.035],m,.016);
+      }
+    }
+    // Side protection, lower sill and two access steps.
+    box(group,[2.22,.14,.12],[-.05,1.04,side*1.02],m.dark);
+    box(group,[1.10,.11,.30],[-.08,.83,side*1.14],m.edge);
+    for(let i=0;i<5;i++)box(group,[.16,.025,.22],[-.48+i*.20,.90,side*1.15],m.dark);
+    // Four-door lower panels, window glass, seals and handles.
+    for(const x of [-.66,.40]){
+      box(group,[.92,.57,.075],[x,1.40,side*.975],m.armor);
+      box(group,[.76,.42,.035],[x,2.02,side*.965],m.glass);
+      box(group,[.82,.045,.05],[x,2.25,side*.97],m.dark);
+      box(group,[.82,.045,.05],[x,1.79,side*.97],m.dark);
+      box(group,[.045,.49,.05],[x-.43,2.02,side*.97],m.edge);
+      box(group,[.045,.49,.05],[x+.43,2.02,side*.97],m.edge);
+      box(group,[.20,.055,.05],[x+.24,1.49,side*1.02],m.dark);
+      box(group,[.13,.035,.035],[x+.24,1.50,side*1.05],m.metal);
+      for(const y of [1.23,1.55,1.76]){
+        box(group,[.07,.10,.05],[x-.40,y,side*1.02],m.metal);
+      }
+    }
+    // Door pillars, mirror arms, and mirror housings.
+    tube(group,[[.88,1.38,side*.91],[.88,2.43,side*.91],[.65,2.56,side*.91]],.055,m.dark,false,14);
+    tube(group,[[.04,1.38,side*.93],[.04,2.55,side*.93]],.045,m.metal,false,12);
+    tube(group,[[.98,2.03,side*.97],[1.18,2.15,side*1.22],[1.35,2.15,side*1.22]],.028,m.metal,false,12);
+    box(group,[.28,.20,.12],[1.35,2.16,side*1.22],m.dark);
+    box(group,[.19,.12,.05],[1.37,2.17,side*1.29],m.glass);
+    // Rear quarter panel and tail lamps.
+    box(group,[.46,.48,.07],[-1.77,1.36,side*.98],m.hull);
+    box(group,[.18,.32,.10],[-2.14,1.34,side*1.00],m.dark);
+    box(group,[.11,.22,.07],[-2.20,1.37,side*1.06],m.tail);
+    mark(group,[-1.73,1.37,side*1.03],m);
+  }
+
+  // Front face: divided grille, lamps, guards and recovery fittings.
+  box(group,[.10,.58,1.02],[2.20,1.14,0],m.dark);
+  for(let i=0;i<7;i++)box(group,[.045,.035,.82],[2.26,.89+i*.075,0],m.metal);
+  for(const side of [-1,1]){
+    box(group,[.12,.28,.36],[2.20,1.48,side*.72],m.dark);
+    box(group,[.06,.18,.25],[2.28,1.49,side*.72],m.lamp);
+    box(group,[.10,.10,.37],[2.22,1.76,side*.72],m.edge);
+    box(group,[.28,.11,.16],[2.24,.85,side*.87],m.metal);
+    cyl(group,.075,.12,[2.34,.91,side*.91],m.metal,[0,0,Math.PI/2],16);
+  }
+  box(group,[.24,.22,2.18],[2.28,.77,0],m.dark);
+  box(group,[.14,.12,1.96],[2.42,.77,0],m.edge);
+  // Windscreen, wipers and upper frame.
+  profile(group,[[.58,1.48],[.78,2.39],[.90,2.44],[.76,1.48]],1.78,m.dark,.02);
+  profile(group,[[.65,1.56],[.82,2.30],[.86,2.31],[.75,1.56]],1.60,m.glass,.01);
+  box(group,[.09,.07,1.88],[.78,2.42,0],m.metal);
+  for(const side of [-1,1]){
+    tube(group,[[.73,1.72,side*.46],[.76,1.84,side*.46],[.79,1.91,side*.46]],.018,m.dark,false,10);
+  }
+  // Open upper cabin with reinforced roll cage and a short weather canopy.
+  for(const side of [-1,1]){
+    tube(group,[[-1.18,1.56,side*.83],[-1.18,2.48,side*.83],[-.92,2.62,side*.83],[.55,2.62,side*.83],[.78,2.43,side*.83]],.055,m.dark,false,22);
+    tube(group,[[-1.12,2.56,side*.83],[.56,2.56,side*.83]],.035,m.metal,false,14);
+  }
+  tube(group,[[-1.18,2.48,-.83],[-1.18,2.48,.83]],.055,m.dark,false,12);
+  tube(group,[[.78,2.43,-.83],[.78,2.43,.83]],.055,m.dark,false,12);
+  box(group,[1.36,.10,1.56],[-.48,2.54,0],m.dark);
+  box(group,[.82,.05,1.42],[-.50,2.61,0],m.armor);
+
+  // Four interior seats, headrests, dashboard and steering controls.
+  box(group,[.48,.18,1.72],[.12,1.20,0],m.dark);
+  for(const row of [-.68,.30]){
+    for(const side of [-1,1]){
+      const z=side*.43;
+      box(group,[.50,.14,.42],[row,1.32,z],m.armor);
+      box(group,[.16,.60,.42],[row-.22,1.66,z],m.dark,[0,0,-.08]);
+      box(group,[.14,.17,.34],[row-.22,2.03,z],m.edge);
+      box(group,[.18,.06,.48],[row+.04,1.40,z],m.hull);
+    }
+  }
+  box(group,[.22,.48,1.68],[.53,1.70,0],m.dark);
+  box(group,[.12,.30,1.45],[.67,1.75,0],m.armor);
+  box(group,[.10,.09,.44],[.75,1.57,0],m.metal);
+  const steering=new THREE.Mesh(new THREE.TorusGeometry(.19,.025,8,24),m.metal);
+  steering.position.set(.65,1.86,-.48);steering.rotation.y=Math.PI/2;
+  steering.castShadow=true;group.add(steering);
+  tube(group,[[.54,1.73,-.48],[.62,1.82,-.48],[.65,1.86,-.48]],.025,m.dark,false,10);
+  // Rear utility deck, tiedown rails and covered luggage compartment.
+  box(group,[1.04,.28,1.62],[-1.67,1.18,0],m.dark);
+  box(group,[.92,.12,1.48],[-1.67,1.37,0],m.armor);
+  box(group,[.78,.26,1.20],[-1.66,1.56,0],m.dark);
+  for(const side of [-1,1]){
+    box(group,[1.15,.14,.08],[-1.62,1.49,side*.82],m.metal);
+    for(let i=0;i<4;i++)handle(group,[-2.05+i*.28,1.49,side*.86],[-1.95+i*.28,1.49,side*.86],m.metal,.014);
+  }
+  // Utility exterior details: fuel filler, access handles, wipers, marker lamps and tow points.
+  for(const side of [-1,1]){
+    cyl(group,.105,.035,[-1.78,1.62,side*1.025],m.dark,[Math.PI/2,0,0],18);
+    cyl(group,.065,.04,[-1.78,1.62,side*1.05],m.edge,[Math.PI/2,0,0],18);
+    for(let i=0;i<3;i++)box(group,[.20,.05,.07],[-.45+i*.42,2.68,side*.84],m.lamp);
+    tube(group,[[2.31,.70,side*.76],[2.48,.55,side*.76],[2.48,.52,side*.56]],.035,m.metal,false,12);
+    tube(group,[[-2.18,.70,side*.76],[-2.38,.54,side*.76],[-2.40,.52,side*.56]],.035,m.metal,false,12);
+  }
+  group.traverse(o=>{
+    if(o.isMesh){o.userData.gameAssetPart=true;o.userData.cosmeticOnly=true;o.frustumCulled=true;}
+  });
+  return{
+    group,turretPivot:null,paint:key,name:'LTV-05 Pathfinder',
+    setTurretRotation(){},
+    dispose(){
+      group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});
+      Object.values(m).forEach(v=>v.dispose());
+    }
+  };
+}
+
