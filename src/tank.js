@@ -177,3 +177,152 @@ export function createMBT02(options={}){
     dispose(){group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});Object.values(m).forEach(v=>v.dispose());}
   };
 }
+
+
+// MBT-04 Frontier: fictional protected 6x6 troop carrier.
+// Roof modules are sealed, nonfunctional visual cargo props.
+function visualWheel(g,x,z,side,m,r=.47){
+  cyl(g,r,.27,[x,.66,z],m.rubber,[Math.PI/2,0,0],28);
+  cyl(g,r*.72,.29,[x,.66,z+side*.025],m.wheelInner,[Math.PI/2,0,0],24);
+  cyl(g,r*.40,.31,[x,.66,z+side*.045],m.hub,[Math.PI/2,0,0],18);
+  cyl(g,r*.17,.32,[x,.66,z+side*.06],m.bolt,[Math.PI/2,0,0],12);
+}
+function buildFrontier(root,m){
+  const g=new THREE.Group();root.add(g);
+  profile(g,[[-3.55,.9],[-3.35,1.48],[-2.8,2.04],[-2.1,2.18],[2.28,2.18],[3.3,1.68],[3.62,.94]],2.88,m.hull,.11);
+  box(g,[5.9,.38,2.56],[-.02,1.02,0],m.dark);
+  box(g,[4.9,.12,2.62],[-.05,2.10,0],m.edge);
+  profile(g,[[2.5,.95],[3.62,.94],[3.29,1.72],[2.8,1.96]],2.66,m.armor,.05);
+  box(g,[.25,.34,2.9],[3.48,.8,0],m.dark,[0,0,-.18]);
+  for(const s of [-1,1]){
+    const z=s*1.48;
+    box(g,[3.3,.12,.12],[-.48,2.14,z],m.dark);
+    for(let i=0;i<4;i++){
+      const x=-1.58+i*.73;
+      box(g,[.40,.32,.09],[x,1.94,s*1.50],m.dark);
+      box(g,[.26,.18,.035],[x,1.95,s*1.56],m.glass);
+      box(g,[.07,.36,.10],[x-.23,1.94,s*1.50],m.edge);
+      box(g,[.07,.36,.10],[x+.23,1.94,s*1.50],m.edge);
+    }
+    box(g,[5.05,.24,.18],[-.02,1.3,s*1.54],m.dark);
+    for(const x of [-2,0,2]){
+      box(g,[1.12,.18,.20],[x,1.18,s*1.64],m.armor);
+      visualWheel(g,x,s*1.63,s,m);
+    }
+    for(let i=0;i<4;i++)handle(g,[-2.3+i*1.18,2.22,s*1.34],[-2.06+i*1.18,2.22,s*1.34],m.metal);
+    box(g,[.42,.28,.18],[2.92,1.2,s*1.24],m.dark);
+    box(g,[.14,.12,.08],[3.02,1.22,s*1.34],m.lamp);
+    box(g,[.40,.30,.16],[-3.12,1.06,s*1.44],m.dark);
+    box(g,[.16,.12,.08],[-3.2,1.08,s*1.54],m.tail);
+  }
+  // Broad rear access ramp and hinge housings.
+  box(g,[.16,.72,2.16],[-3.55,1.2,0],m.armor,[0,0,-.08]);
+  for(const s of [-1,1])cyl(g,.12,.2,[-3.46,.92,s*.88],m.metal);
+  // Engine deck, repeated louvres, and service panels.
+  box(g,[1.2,.10,1.92],[2.08,1.9,0],m.dark);
+  for(const s of [-1,1]){
+    grille(g,2.1,1.98,s*.48,.72,.52,m);
+    for(let i=0;i<3;i++)bolt(g,[2.5,1.94,s*(.25+i*.2)],m,.02);
+  }
+  // Two twin-cap sealed mission-pod casings: inert exterior dressing only.
+  for(const s of [-1,1]){
+    box(g,[1.28,.52,.62],[-1.82,2.34,s*.92],m.dark);
+    box(g,[1.16,.40,.54],[-1.82,2.59,s*.92],m.armor);
+    for(let i=0;i<2;i++){
+      cyl(g,.145,.035,[-2.12+i*.60,2.82,s*.92],m.edge,[0,0,0],20);
+      cyl(g,.075,.04,[-2.12+i*.60,2.85,s*.92],m.dark,[0,0,0],16);
+    }
+    for(let i=0;i<4;i++)bolt(g,[-2.25+i*.28,2.60,s*1.22],m,.019);
+  }
+  hatch(g,[-.18,2.22,0],.60,m);
+  box(g,[.56,.24,.42],[1.10,2.20,0],m.dark);
+  box(g,[.34,.12,.25],[1.10,2.34,0],m.glass);
+  return g;
+}
+function frontierSensorTurret(root,m){
+  const p=new THREE.Group();p.position.set(.48,2.20,0);root.add(p);
+  cyl(p,.94,.18,[0,.06,0],m.dark,[0,0,0],40);
+  cyl(p,.82,.12,[0,.19,0],m.metal,[0,0,0],40);
+  profile(p,[[-1.18,.18],[-.94,.62],[-.48,.82],[.62,.78],[1,.48],[1.12,.18]],1.72,m.hull,.09);
+  box(p,[1.44,.10,1.28],[-.02,.83,0],m.armor);
+  box(p,[.52,.34,.50],[-.62,.83,.48],m.dark);
+  box(p,[.32,.19,.08],[-.62,.90,.75],m.glass);
+  box(p,[.42,.27,.42],[.53,.78,-.48],m.dark);
+  box(p,[.26,.14,.08],[.53,.84,-.70],m.glass);
+  for(const s of [-1,1]){
+    box(p,[.16,.30,.18],[.92,.53,s*.72],m.edge);
+    for(let i=0;i<3;i++)bolt(p,[-.45+i*.38,.48,s*.85],m,.02);
+  }
+  hatch(p,[-.45,.91,-.05],.46,m);
+  tube(p,[[-.92,.66,.60],[-1.03,1.20,.62],[-1.08,1.55,.64]],.012,m.metal,false,16);
+  mark(p,[.15,.91,.87],m);
+  return p;
+}
+export function createMBT04(options={}){
+  const key=options.paint||'field',m=materials(key),group=new THREE.Group();
+  group.name='MBT-04 Frontier';group.scale.setScalar(options.scale||1);
+  buildFrontier(group,m);
+  const turretPivot=frontierSensorTurret(group,m);
+  group.traverse(o=>{if(o.isMesh){o.userData.gameAssetPart=true;o.userData.cosmeticOnly=true;o.frustumCulled=true;}});
+  return{group,turretPivot,paint:key,name:'MBT-04 Frontier',
+    setTurretRotation(degrees){turretPivot.rotation.y=THREE.MathUtils.degToRad(degrees);},
+    dispose(){group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});Object.values(m).forEach(v=>v.dispose());}};
+}
+
+// JLARS: fictional 6x6 airspace-support truck with eight closed cargo canisters.
+// The canisters are fixed, inert props with blank lids and no launch hardware.
+function buildJLARSCanister(g,x,y,z,m,n){
+  box(g,[.58,.66,.48],[x,y,z],m.dark);
+  box(g,[.49,.53,.40],[x,y+.02,z],n%2?m.armor:m.edge);
+  box(g,[.42,.07,.34],[x,y+.32,z],m.dark);
+  for(const s of [-1,1])box(g,[.06,.32,.05],[x+s*.23,y,z],m.metal);
+  box(g,[.34,.035,.28],[x,y+.37,z],m.edge);
+}
+export function createJLARS(options={}){
+  const key=options.paint||'field',m=materials(key),group=new THREE.Group();
+  group.name='JLARS Airspace Support Truck';group.scale.setScalar(options.scale||1);
+  box(group,[6.5,.62,2.48],[-.05,1,0],m.dark);
+  box(group,[6.1,.20,2.50],[-.1,1.34,0],m.hull);
+  box(group,[3.15,.15,2.42],[-1.56,1.48,0],m.edge);
+  for(const s of [-1,1]){
+    for(const x of [-2.16,-.14,1.9])visualWheel(group,x,s*1.40,s,m,.50);
+    box(group,[5.5,.2,.18],[-.12,1.58,s*1.34],m.dark);
+    for(let i=0;i<4;i++)bolt(group,[-2.25+i*.6,1.57,s*1.46],m,.022);
+  }
+  // Cab, windscreen, side glass, mirrors and heavy bumper.
+  profile(group,[[1.08,1.44],[1.17,2.52],[1.57,2.98],[3.02,2.98],[3.48,2.52],[3.54,1.46]],2.48,m.hull,.09);
+  box(group,[1.88,.14,2.36],[2.30,2.92,0],m.edge);
+  box(group,[.10,.68,1.02],[3.12,2.46,0],m.dark,[0,0,-.18]);
+  box(group,[.06,.46,.82],[3.18,2.48,0],m.glass,[0,0,-.18]);
+  for(const s of [-1,1]){
+    box(group,[.56,.52,.08],[2.10,2.40,s*1.255],m.dark);
+    box(group,[.42,.34,.04],[2.10,2.43,s*1.305],m.glass);
+    box(group,[.48,.10,.12],[2.10,2.78,s*1.26],m.edge);
+    box(group,[.10,.42,.15],[2.48,2.42,s*1.31],m.dark);
+    box(group,[.28,.18,.12],[1.55,2.02,s*1.34],m.dark);
+    box(group,[.13,.10,.08],[1.57,2.04,s*1.42],m.lamp);
+    tube(group,[[2.90,2.23,s*1.28],[3.30,2.30,s*1.58],[3.38,2.48,s*1.58]],.025,m.metal,false,12);
+    box(group,[.18,.18,.12],[-3.20,1.36,s*1.10],m.tail);
+    box(group,[.56,.28,.36],[-2.90,1.62,s*.83],m.armor);
+  }
+  box(group,[.28,.34,2.62],[3.44,1.24,0],m.dark);
+  box(group,[.12,.22,2.45],[3.58,1.25,0],m.edge);
+  box(group,[.65,.15,2.10],[1.54,1.63,0],m.dark);
+  // Eight sealed cargo cases arranged in two rows of four on the flatbed.
+  [-2.35,-1.54,-.73,.08].forEach((x,i)=>[-.48,.48].forEach((z,j)=>buildJLARSCanister(group,x,2.02,z,m,i+j*4)));
+  box(group,[3.55,.16,1.72],[-1.14,1.68,0],m.dark);
+  for(const s of [-1,1])for(let i=0;i<4;i++){
+    const x=-2.58+i*.88;
+    box(group,[.11,.68,.10],[x,2.03,s*.94],m.metal);
+    handle(group,[x-.16,1.78,s*1.02],[x+.16,1.78,s*1.02],m.metal,.016);
+  }
+  // Passive sensor mast and housing; no tracking or engagement systems.
+  box(group,[.58,.24,.48],[2.08,3.12,0],m.dark);
+  box(group,[.38,.14,.32],[2.08,3.30,0],m.armor);
+  box(group,[.26,.10,.20],[2.08,3.40,0],m.glass);
+  cyl(group,.055,.42,[1.45,3.24,0],m.metal,[0,0,0],12);
+  ball(group,.105,[1.45,3.46,0],m.edge,[1,.75,1]);
+  group.traverse(o=>{if(o.isMesh){o.userData.gameAssetPart=true;o.userData.cosmeticOnly=true;o.frustumCulled=true;}});
+  return{group,turretPivot:null,paint:key,name:'JLARS Airspace Support Truck',
+    setTurretRotation(){},dispose(){group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});Object.values(m).forEach(v=>v.dispose());}};
+}
