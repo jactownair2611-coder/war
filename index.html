@@ -20,7 +20,7 @@
   <section class="intro">
     <div class="eyebrow">GROUND VEHICLE COLLECTION — CONCEPT SERIES</div>
     <h1>GROUND VEHICLE COLLECTION<span>.</span></h1>
-    <p>Inspect five fictional ground vehicles, from tracked platforms to the LTV-05 Pathfinder 4x4, and explore their exterior designs and finishes.</p>
+    <p>Inspect five fictional ground vehicles and the INF-01 field soldier, with selectable camouflage, armor, equipment kits and a first-person view.</p>
   </section>
   <section class="layout">
     <div class="viewer">
@@ -35,9 +35,14 @@
     <aside class="panel">
       <div class="section-head">01 / CONFIGURATION <span></span></div>
       <label for="vehicleSelect">VEHICLE PLATFORM</label>
-      <select id="vehicleSelect"><option value="mbt01">MBT-01 BASTION</option><option value="mbt02">MBT-02 SENTINEL</option><option value="mbt04">MBT-04 FRONTIER — TROOP TRANSPORT</option><option value="jlars">JLARS — AIRSPACE SUPPORT TRUCK</option><option value="ltv05">LTV-05 PATHFINDER — LIGHT JEEP TRANSPORT</option></select>
-      <label for="paintSelect">EXTERIOR FINISH</label>
+      <select id="vehicleSelect"><option value="mbt01">MBT-01 BASTION</option><option value="mbt02">MBT-02 SENTINEL</option><option value="mbt04">MBT-04 FRONTIER — TROOP TRANSPORT</option><option value="jlars">JLARS — AIRSPACE SUPPORT TRUCK</option><option value="ltv05">LTV-05 PATHFINDER — LIGHT JEEP TRANSPORT</option><option value="inf01">INF-01 FIELD SOLDIER</option></select>
+      <label id="paintLabel" for="paintSelect">EXTERIOR FINISH</label>
       <select id="paintSelect"><option value="field">FIELD OLIVE</option><option value="desert">DRYLAND TAN</option><option value="winter">WINTER GREY</option><option value="urban">URBAN GRAPHITE</option></select>
+      <div id="soldierOptions" class="soldier-options" hidden>
+        <label for="kitSelect">COSMETIC FIELD KIT</label>
+        <select id="kitSelect"><option value="field">STANDARD FIELD KIT</option><option value="medic">MEDICAL KIT</option><option value="comms">COMMUNICATIONS KIT</option><option value="fieldtech">FIELD SERVICE KIT</option></select>
+        <p class="note">Appearance-only equipment presets. No real-world weapon model or operating detail.</p>
+      </div>
       <div class="swatches">
         <button class="swatch selected" data-paint="field" aria-label="Field olive" style="--paint:#596748"></button>
         <button class="swatch" data-paint="desert" aria-label="Dryland tan" style="--paint:#9d8964"></button>
@@ -45,16 +50,16 @@
         <button class="swatch" data-paint="urban" aria-label="Urban graphite" style="--paint:#46504c"></button>
       </div>
       <hr>
-      <div class="section-head">02 / TURRET DISPLAY <span></span></div>
+      <div class="section-head">02 / ARTICULATION DISPLAY <span></span></div>
       <div class="slider-label"><label for="turretSlider">VISUAL ROTATION</label><output id="turretValue">0°</output></div>
       <input id="turretSlider" type="range" min="-180" max="180" value="0" step="1">
       <div class="ends"><span>−180°</span><span>0°</span><span>+180°</span></div>
-      <p class="note">Cosmetic articulation for model inspection. No weapon or targeting simulation is included.</p>
+      <p class="note">Cosmetic vehicle rotation only. First-person soldier view is a visual preview with a fictional handheld scanner.</p>
       <hr>
       <div class="section-head">03 / CAMERA PRESETS <span></span></div>
       <div class="camera-grid">
         <button class="selected" data-view="threequarter">3/4 VIEW</button><button data-view="side">SIDE</button>
-        <button data-view="front">FRONT</button><button data-view="rear">REAR</button><button class="wide" data-view="top">TOP</button>
+        <button data-view="front">FRONT</button><button data-view="rear">REAR</button><button data-view="top">TOP</button><button class="wide" data-view="firstperson" disabled>FIRST PERSON</button>
       </div>
       <hr>
       <div class="section-head">04 / MODEL DETAILS <span></span></div>
@@ -63,6 +68,7 @@
         <div><b>02</b><span>Tracked and wheeled running-gear detail</span><em>BUILT</em></div>
         <div><b>03</b><span>Cabins, glazing, sensors, lights and fittings</span><em>BUILT</em></div>
         <div><b>04</b><span>Paint variants and exterior hardware</span><em>BUILT</em></div>
+        <div><b>05</b><span>Modular soldier camouflage, armor and field kits</span><em>BUILT</em></div>
       </div>
       <div class="disclaimer">FICTIONAL GAME ASSET <b>•</b> NOT AN ENGINEERING BLUEPRINT</div>
     </aside>
