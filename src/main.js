@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createMBT, createMBT02, createMBT04, createJLARS, TANK_PAINTS } from './tank.js';
+import { createMBT, createMBT02, createMBT04, createJLARS, createLTV05, TANK_PAINTS } from './tank.js';
 
 const host=document.querySelector('#canvasHost');
 const loading=document.querySelector('#loadingOverlay');
@@ -54,13 +54,13 @@ grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
 
 let activeVehicle='mbt01';
 let autoRotate=true,autoAngle=0,manualAngle=0,lastFrame=0;
-function makeVehicle(name,paintKey){if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});return createMBT({paint:paintKey});}
+function makeVehicle(name,paintKey){if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});if(name==='ltv05')return createLTV05({paint:paintKey});return createMBT({paint:paintKey});}
 let tank=makeVehicle(activeVehicle,'field');tank.group.position.y=.13;scene.add(tank.group);
 function updateVehicleLabel(){
-  const label=activeVehicle==='mbt02'?'MBT-02 “SENTINEL”':activeVehicle==='mbt04'?'MBT-04 “FRONTIER”':activeVehicle==='jlars'?'JLARS AIRSPACE SUPPORT TRUCK':'MBT-01 “BASTION”';
+  const label=activeVehicle==='mbt02'?'MBT-02 “SENTINEL”':activeVehicle==='mbt04'?'MBT-04 “FRONTIER”':activeVehicle==='jlars'?'JLARS AIRSPACE SUPPORT TRUCK':activeVehicle==='ltv05'?'LTV-05 “PATHFINDER”':'MBT-01 “BASTION”';
   if(vehicleModelLabel)vehicleModelLabel.textContent=label;
   const turretSlider=document.querySelector('#turretSlider');
-  if(turretSlider){turretSlider.disabled=activeVehicle==='jlars';document.querySelector('#turretValue').textContent=activeVehicle==='jlars'?'N/A':'0°';}
+  if(turretSlider){turretSlider.disabled=activeVehicle==='jlars'||activeVehicle==='ltv05';document.querySelector('#turretValue').textContent=(activeVehicle==='jlars'||activeVehicle==='ltv05')?'N/A':'0°';}
 }
 function replaceVehicle(nextVehicle=activeVehicle,nextPaint=paintSelect.value){
   if(tank){scene.remove(tank.group);tank.dispose();}
