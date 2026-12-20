@@ -20,7 +20,7 @@
   <section class="intro">
     <div class="eyebrow">GROUND VEHICLE COLLECTION — CONCEPT SERIES</div>
     <h1>MAIN BATTLE TANK<span>.</span></h1>
-    <p>Meet the MBT-01 “Bastion”, an original fictional armored vehicle prototype. Inspect its layered exterior, track assemblies, turret details, and alternate finishes.</p>
+    <p>Inspect the WAR vehicle collection: switch between the MBT-01 Bastion and the MBT-02 Sentinel, then explore their different exterior designs and finishes.</p>
   </section>
   <section class="layout">
     <div class="viewer">
@@ -30,10 +30,12 @@
         <div class="hint">DRAG TO ORBIT <b>•</b> SCROLL TO ZOOM <b>•</b> RIGHT-DRAG TO PAN</div>
         <div class="axis">X / FRONT <b>—</b> Z / WIDTH</div>
       </div>
-      <div class="viewer-foot"><span>MODEL: MBT-01 “BASTION”</span><span>PROCEDURAL EXTERIOR <i></i> REAL-TIME RENDER</span></div>
+      <div class="viewer-foot"><span>MODEL: <span id="vehicleModelLabel">MBT-01 “BASTION”</span></span><span>PROCEDURAL EXTERIOR <i></i> REAL-TIME RENDER</span></div>
     </div>
     <aside class="panel">
       <div class="section-head">01 / CONFIGURATION <span></span></div>
+      <label for="vehicleSelect">VEHICLE PLATFORM</label>
+      <select id="vehicleSelect"><option value="mbt01">MBT-01 BASTION</option><option value="mbt02">MBT-02 SENTINEL</option></select>
       <label for="paintSelect">EXTERIOR FINISH</label>
       <select id="paintSelect"><option value="field">FIELD OLIVE</option><option value="desert">DRYLAND TAN</option><option value="winter">WINTER GREY</option><option value="urban">URBAN GRAPHITE</option></select>
       <div class="swatches">
