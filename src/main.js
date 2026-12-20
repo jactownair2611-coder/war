@@ -66,6 +66,10 @@ function updateVehicleLabel(){
   const turretSlider=document.querySelector('#turretSlider');
   const isSoldier=activeVehicle==='inf01';
   if(paintLabel)paintLabel.textContent=isSoldier?'CAMOUFLAGE PATTERN':'EXTERIOR FINISH';
+  if(paintSelect&&paintSelect.options.length>=4){
+    const labels=isSoldier?['WOODLAND CAMO','DESERT CAMO','WINTER CAMO','URBAN CAMO']:['FIELD OLIVE','DRYLAND TAN','WINTER GREY','URBAN GRAPHITE'];
+    [...paintSelect.options].slice(0,4).forEach((option,index)=>option.textContent=labels[index]);
+  }
   if(soldierOptions)soldierOptions.hidden=!isSoldier;
   if(turretSlider){const disabled=activeVehicle==='jlars'||activeVehicle==='ltv05'||isSoldier;turretSlider.disabled=disabled;document.querySelector('#turretValue').textContent=disabled?'N/A':'0°';}
   const fpButton=document.querySelector('[data-view="firstperson"]');
