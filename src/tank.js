@@ -182,10 +182,20 @@ export function createMBT02(options={}){
 // MBT-04 Frontier: fictional protected 6x6 troop carrier.
 // Roof modules are sealed, nonfunctional visual cargo props.
 function visualWheel(g,x,z,side,m,r=.47){
-  cyl(g,r,.27,[x,.66,z],m.rubber,[Math.PI/2,0,0],28);
-  cyl(g,r*.72,.29,[x,.66,z+side*.025],m.wheelInner,[Math.PI/2,0,0],24);
-  cyl(g,r*.40,.31,[x,.66,z+side*.045],m.hub,[Math.PI/2,0,0],18);
-  cyl(g,r*.17,.32,[x,.66,z+side*.06],m.bolt,[Math.PI/2,0,0],12);
+  cyl(g,r,.27,[x,.66,z],m.rubber,[Math.PI/2,0,0],32);
+  cyl(g,r*.86,.285,[x,.66,z+side*.012],m.dark,[Math.PI/2,0,0],32);
+  cyl(g,r*.72,.30,[x,.66,z+side*.025],m.wheelInner,[Math.PI/2,0,0],28);
+  cyl(g,r*.50,.315,[x,.66,z+side*.04],m.hub,[Math.PI/2,0,0],22);
+  cyl(g,r*.20,.33,[x,.66,z+side*.055],m.bolt,[Math.PI/2,0,0],14);
+  // Small, repeated tread blocks make the tire read as rubber rather than a smooth cylinder.
+  for(let i=0;i<20;i++){
+    const a=i*Math.PI/10;
+    box(g,[.12,.065,.24],[x+Math.cos(a)*(r+.008),.66+Math.sin(a)*(r+.008),z+side*.012],m.rubber,[0,0,a+Math.PI/2]);
+  }
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    ball(g,.021,[x+Math.cos(a)*r*.40,.66+Math.sin(a)*r*.40,z+side*.19],m.bolt,[1,1,.7]);
+  }
 }
 function buildFrontier(root,m){
   const g=new THREE.Group();root.add(g);
@@ -258,11 +268,106 @@ function frontierSensorTurret(root,m){
   mark(p,[.15,.91,.87],m);
   return p;
 }
+
+function frontierHullDetails(root,m){
+  for(const s of [-1,1]){
+    const z=s*1.57,outer=s*1.79;
+    // Fine panel outlines, fasteners, utility covers and door-side grab rails.
+    for(const x of [-2.12,-.78,.55]){
+      box(root,[.76,.38,.045],[x,1.49,z],m.dark);
+      box(root,[.68,.30,.025],[x,1.49,z+s*.025],m.armor);
+      for(const dx of [-.27,.27])for(const dy of [-.10,.10])bolt(root,[x+dx,1.49+dy,z+s*.05],m,.018);
+      box(root,[.055,.24,.025],[x-.36,1.49,z+s*.035],m.edge);
+      box(root,[.055,.24,.025],[x+.36,1.49,z+s*.035],m.edge);
+    }
+    // Sculpted wheel-arch lips and simplified external suspension dress pieces.
+    for(const x of [-2,0,2]){
+      const pts=[];
+      for(let i=0;i<=12;i++){const a=Math.PI*i/12;pts.push([x+Math.cos(a)*.58,.67+Math.sin(a)*.58,outer]);}
+      tube(root,pts,.055,m.dark,false,28);
+      for(const a of [.25,.72,1.20,1.95,2.42,2.89]){
+        bolt(root,[x+Math.cos(a)*.59,.67+Math.sin(a)*.59,outer+s*.025],m,.016);
+      }
+      tube(root,[[x-.22,.42,s*1.14],[x-.05,.52,s*1.32],[x+.23,.79,s*1.49]],.065,m.metal,false,14);
+      tube(root,[[x-.20,.82,s*1.15],[x+.04,.75,s*1.36],[x+.24,.47,s*1.48]],.055,m.dark,false,14);
+    }
+    // Door hinges, inset latch handles, sill step and mudflaps.
+    for(const x of [1.18,2.42]){
+      for(const y of [1.62,1.90,2.16]){
+        box(root,[.09,.12,.055],[x,y,s*1.53],m.metal);
+        bolt(root,[x,y,s*1.57],m,.018);
+      }
+    }
+    box(root,[.50,.10,.34],[1.76,1.30,s*1.60],m.dark);
+    for(let i=0;i<4;i++)box(root,[.28,.025,.22],[1.76,1.24-i*.005,s*1.69],m.edge);
+    box(root,[.28,.38,.07],[-3.02,.70,s*1.53],m.rubber);
+    // External stowage lashing points and narrow reflective strip.
+    for(let i=0;i<5;i++){
+      const x=-2.55+i*.56;
+      handle(root,[x-.08,1.81,s*1.50],[x+.08,1.81,s*1.50],m.metal,.014);
+    }
+    box(root,[3.12,.08,.025],[.05,1.12,s*1.61],m.mark);
+  }
+  // Front windscreen, divided glass, grille slats, light guards and tow loops.
+  box(root,[.065,.48,1.28],[3.12,1.88,0],m.dark,[0,0,-.28]);
+  box(root,[.035,.37,1.12],[3.17,1.90,0],m.glass,[0,0,-.28]);
+  box(root,[.04,.42,.035],[3.195,1.90,0],m.edge,[0,0,-.28]);
+  box(root,[.08,.38,1.42],[3.49,1.39,0],m.dark);
+  for(let i=0;i<7;i++)box(root,[.035,.025,1.24],[3.54,1.24+i*.045,0],m.metal);
+  for(const s of [-1,1]){
+    box(root,[.10,.25,.32],[3.48,1.02,s*.92],m.dark);
+    box(root,[.06,.15,.22],[3.54,1.04,s*.92],m.lamp);
+    box(root,[.11,.27,.10],[3.50,1.02,s*1.20],m.edge);
+    tube(root,[[3.58,.78,s*.91],[3.82,.56,s*.91],[3.84,.54,s*.70],[3.62,.72,s*.70]],.035,m.metal,true,18);
+    // Cab-side glazing and mirror support.
+    box(root,[.38,.34,.045],[2.12,1.98,s*1.49],m.dark);
+    box(root,[.27,.23,.025],[2.12,1.99,s*1.52],m.glass);
+    tube(root,[[2.70,2.36,s*1.35],[2.93,2.48,s*1.62],[3.00,2.60,s*1.67]],.025,m.metal,false,12);
+    box(root,[.18,.25,.12],[3.00,2.61,s*1.68],m.dark);
+  }
+  // Rear ramp perimeter, hinge barrels and latch hardware.
+  for(const y of [.94,1.50]){
+    box(root,[.035,.045,1.92],[-3.64,y,0],m.dark);
+  }
+  for(const z of [-.78,0,.78]){
+    cyl(root,.085,.30,[-3.66,1.32,z],m.metal,[Math.PI/2,0,0],16);
+    box(root,[.09,.18,.20],[-3.64,1.55,z],m.dark);
+  }
+  for(let i=0;i<6;i++)bolt(root,[-3.64,1.02,-.9+i*.36],m,.02);
+  // Pod casing retainers and segmented service covers remain purely cosmetic.
+  for(const s of [-1,1]){
+    const z=s*.92;
+    for(const x of [-2.30,-1.34]){
+      box(root,[.12,.10,.70],[x,2.78,z],m.dark);
+      box(root,[.08,.08,.62],[x,2.84,z],m.metal);
+    }
+    for(let i=0;i<3;i++)bolt(root,[-2.15+i*.31,2.79,s*1.23],m,.017);
+  }
+}
+function frontierTurretDetails(p,m){
+  // Extra optical housings, hatch hardware, roof fittings and cable guards.
+  for(const s of [-1,1]){
+    box(p,[.36,.20,.28],[-.82,.87,s*.70],m.dark);
+    box(p,[.25,.11,.07],[-.82,.91,s*.86],m.glass);
+    box(p,[.26,.13,.16],[.68,.86,s*.62],m.edge);
+    for(let i=0;i<4;i++)bolt(p,[-.30+i*.22,.98,s*.74],m,.016);
+    tube(p,[[-.12,.88,s*.88],[.06,1.04,s*.91],[.24,1.04,s*.91]],.018,m.metal,false,12);
+  }
+  for(const x of [-.73,.72]){
+    box(p,[.28,.07,.38],[x,1.00,0],m.dark);
+    for(const z of [-.12,.12])bolt(p,[x,1.05,z],m,.018);
+  }
+  box(p,[.44,.11,.30],[.20,1.05,-.42],m.dark);
+  box(p,[.25,.07,.18],[.20,1.12,-.42],m.glass);
+  tube(p,[[-.98,.72,-.72],[-1.13,1.24,-.76],[-1.15,1.47,-.77]],.012,m.metal,false,16);
+}
 export function createMBT04(options={}){
   const key=options.paint||'field',m=materials(key),group=new THREE.Group();
   group.name='MBT-04 Frontier';group.scale.setScalar(options.scale||1);
   buildFrontier(group,m);
+  frontierHullDetails(group,m);
   const turretPivot=frontierSensorTurret(group,m);
+  frontierTurretDetails(turretPivot,m);
   group.traverse(o=>{if(o.isMesh){o.userData.gameAssetPart=true;o.userData.cosmeticOnly=true;o.frustumCulled=true;}});
   return{group,turretPivot,paint:key,name:'MBT-04 Frontier',
     setTurretRotation(degrees){turretPivot.rotation.y=THREE.MathUtils.degToRad(degrees);},
@@ -277,6 +382,88 @@ function buildJLARSCanister(g,x,y,z,m,n){
   box(g,[.42,.07,.34],[x,y+.32,z],m.dark);
   for(const s of [-1,1])box(g,[.06,.32,.05],[x+s*.23,y,z],m.metal);
   box(g,[.34,.035,.28],[x,y+.37,z],m.edge);
+}
+
+function jlarsDetailPass(root,m){
+  const wheelXs=[-2.16,-.14,1.90];
+  for(const s of [-1,1]){
+    const z=s*1.59;
+    // Wheel arch guards, sidewall rings, suspension dress and mud flaps.
+    for(const x of wheelXs){
+      const pts=[];
+      for(let i=0;i<=12;i++){const a=Math.PI*i/12;pts.push([x+Math.cos(a)*.62,.66+Math.sin(a)*.62,z]);}
+      tube(root,pts,.065,m.dark,false,26);
+      for(const a of [.3,.8,1.3,1.84,2.34,2.84])bolt(root,[x+Math.cos(a)*.62,.66+Math.sin(a)*.62,z+s*.025],m,.016);
+      tube(root,[[x-.22,.43,s*1.14],[x-.02,.55,s*1.31],[x+.22,.79,s*1.42]],.06,m.metal,false,14);
+      box(root,[.34,.42,.08],[x-.20,.48,s*1.53],m.rubber);
+    }
+    // Cab door outline, hinges, inset pull handle and access step.
+    box(root,[1.05,.045,.025],[2.03,1.86,s*1.31],m.dark);
+    box(root,[.045,.78,.025],[1.53,2.21,s*1.31],m.dark);
+    box(root,[.045,.78,.025],[2.55,2.21,s*1.31],m.dark);
+    box(root,[.055,.17,.045],[2.39,2.11,s*1.35],m.metal);
+    box(root,[.055,.09,.055],[2.39,2.11,s*1.39],m.edge);
+    for(const y of [1.75,2.13,2.48]){
+      box(root,[.07,.12,.05],[1.58,y,s*1.34],m.metal);
+      bolt(root,[1.58,y,s*1.38],m,.016);
+    }
+    box(root,[.72,.10,.38],[1.90,1.48,s*1.43],m.dark);
+    for(let i=0;i<5;i++)box(root,[.46,.025,.26],[1.90,1.42,s*(1.48+i*.015)],m.edge);
+    // Cargo-bed side rails with evenly spaced mounts and tie-downs.
+    box(root,[3.52,.12,.12],[-1.12,2.43,s*1.20],m.dark);
+    box(root,[3.50,.07,.07],[-1.12,2.50,s*1.21],m.edge);
+    for(let i=0;i<5;i++){
+      const x=-2.72+i*.80;
+      box(root,[.12,.62,.12],[x,2.08,s*1.17],m.metal);
+      handle(root,[x-.13,1.78,s*1.22],[x+.13,1.78,s*1.22],m.metal,.015);
+      bolt(root,[x,2.39,s*1.25],m,.018);
+    }
+    // Rear chassis steps and side toolbox.
+    box(root,[.72,.34,.42],[-2.78,1.54,s*.93],m.armor);
+    box(root,[.62,.07,.38],[-2.78,1.74,s*.93],m.dark);
+    for(let i=0;i<3;i++)bolt(root,[-2.98+i*.20,1.60,s*1.16],m,.018);
+    box(root,[.30,.22,.20],[-3.20,1.30,s*1.22],m.dark);
+    box(root,[.15,.12,.08],[-3.24,1.33,s*1.34],m.tail);
+    // Exhaust cover and raised service access plate.
+    box(root,[.46,.28,.22],[.90,1.76,s*1.17],m.dark);
+    for(let i=0;i<4;i++)box(root,[.31,.025,.035],[.90,1.79+i*.055,s*1.29],m.metal);
+  }
+  // Cab windshield divider, twin wipers, roof marker lamps, and front fascia.
+  box(root,[.035,.50,.035],[3.22,2.48,0],m.edge);
+  tube(root,[[3.24,2.31,-.39],[3.25,2.36,-.12],[3.25,2.36,.15],[3.24,2.31,.39]],.018,m.dark,false,16);
+  tube(root,[[3.245,2.25,-.39],[3.255,2.30,-.12],[3.255,2.30,.15],[3.245,2.25,.39]],.018,m.dark,false,16);
+  box(root,[.08,.42,1.18],[3.52,1.82,0],m.dark);
+  for(let i=0;i<8;i++)box(root,[.035,.025,1.02],[3.57,1.60+i*.055,0],m.metal);
+  box(root,[.32,.22,2.70],[3.48,1.16,0],m.edge);
+  box(root,[.18,.13,2.58],[3.63,1.17,0],m.dark);
+  for(const s of [-1,1]){
+    box(root,[.12,.22,.40],[3.50,1.83,s*.91],m.dark);
+    box(root,[.08,.15,.30],[3.56,1.84,s*.91],m.lamp);
+    box(root,[.16,.10,.35],[3.44,2.91,s*.90],m.dark);
+    box(root,[.11,.07,.25],[3.52,2.92,s*.90],m.lamp);
+    tube(root,[[3.28,2.57,s*1.24],[3.52,2.65,s*1.50],[3.56,2.78,s*1.53]],.026,m.metal,false,12);
+    box(root,[.18,.20,.14],[3.56,2.80,s*1.55],m.dark);
+    // Mirror bracket bolts and cab-side seam.
+    bolt(root,[3.55,2.77,s*1.64],m,.016);
+    box(root,[.05,.80,.025],[1.40,2.14,s*1.29],m.dark);
+  }
+  // Exhaust stack cover, flatbed deck seams and container restraints.
+  for(let i=0;i<6;i++){
+    box(root,[.035,.025,1.76],[-2.75+i*.58,1.60,0],m.metal);
+  }
+  for(const x of [-2.35,-1.54,-.73,.08]){
+    for(const z of [-.48,.48]){
+      for(const dx of [-.20,.20])bolt(root,[x+dx,2.37,z],m,.017);
+      box(root,[.12,.09,.52],[x,2.43,z],m.dark);
+    }
+  }
+  // Rear bumper, step plate and paired marker clusters.
+  box(root,[.24,.28,2.66],[-3.38,1.20,0],m.dark);
+  box(root,[.14,.12,2.48],[-3.52,1.23,0],m.edge);
+  for(const s of [-1,1]){
+    box(root,[.18,.22,.12],[-3.56,1.42,s*.94],m.tail);
+    box(root,[.58,.08,.56],[-3.10,.98,s*.80],m.dark);
+  }
 }
 export function createJLARS(options={}){
   const key=options.paint||'field',m=materials(key),group=new THREE.Group();
@@ -322,6 +509,7 @@ export function createJLARS(options={}){
   box(group,[.26,.10,.20],[2.08,3.40,0],m.glass);
   cyl(group,.055,.42,[1.45,3.24,0],m.metal,[0,0,0],12);
   ball(group,.105,[1.45,3.46,0],m.edge,[1,.75,1]);
+  jlarsDetailPass(group,m);
   group.traverse(o=>{if(o.isMesh){o.userData.gameAssetPart=true;o.userData.cosmeticOnly=true;o.frustumCulled=true;}});
   return{group,turretPivot:null,paint:key,name:'JLARS Airspace Support Truck',
     setTurretRotation(){},dispose(){group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});Object.values(m).forEach(v=>v.dispose());}};
