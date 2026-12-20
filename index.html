@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#151a18">
-  <meta name="description" content="WAR vehicle workshop: inspect a growing collection of fictional tanks, transports and utility vehicles.">
+  <meta name="description" content="WAR vehicle workshop: inspect a growing collection of fictional tanks, transports, utility vehicles and attack helicopter.">
   <title>WAR — Vehicle Workshop</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="importmap">
@@ -20,7 +20,7 @@
   <section class="intro">
     <div class="eyebrow">COMBINED VEHICLE COLLECTION — CONCEPT SERIES</div>
     <h1>COMBINED VEHICLE COLLECTION<span>.</span></h1>
-    <p>Inspect five fictional ground vehicles, the AH-01 Kestrel helicopter and the INF-01 field soldier, with procedural camouflage, layered armor, utility-pod options, customizable finishes and subtle held-item animation.</p>
+    <p>Inspect five fictional ground vehicles, the high-detail AH-01 Kestrel attack helicopter and the INF-01 field soldier, with procedural camouflage, layered armor, sealed hardpoint stations, customizable finishes and first-person prop preview.</p>
   </section>
   <section class="layout">
     <div class="viewer">
@@ -43,10 +43,10 @@
         <select id="kitSelect"><option value="field">STANDARD FIELD KIT</option><option value="medic">MEDICAL KIT</option><option value="comms">COMMUNICATIONS KIT</option><option value="fieldtech">FIELD SERVICE KIT</option></select>
         <label for="propSelect">FICTIONAL FIRST-PERSON PROP</label>
         <select id="propSelect">
-          <option value="assault">PULSE ARRAY — ASSAULT-STYLE SILHOUETTE</option>
-          <option value="sniper">LONG-RANGE ARRAY — SNIPER-STYLE SILHOUETTE</option>
-          <option value="shotgun">MULTI-APERTURE PROJECTOR — SHOTGUN-STYLE SILHOUETTE</option>
-          <option value="pistol">COMPACT BEACON — PISTOL-STYLE SILHOUETTE</option>
+          <option value="assault">ASSAULT CARBINE SILHOUETTE</option>
+          <option value="sniper">PRECISION RIFLE SILHOUETTE</option>
+          <option value="shotgun">COMBAT SHOTGUN SILHOUETTE</option>
+          <option value="pistol">SIDEARM SILHOUETTE</option>
         </select>
         <label for="propFinishSelect">PROP MATERIAL / FINISH</label>
         <select id="propFinishSelect">
@@ -55,16 +55,17 @@
           <option value="sand">DESERT SAND / AMBER GLOW</option>
           <option value="arctic">ARCTIC WHITE / ICE GLOW</option>
         </select>
-        <p class="note">Four original, nonfunctional sci-fi props with cosmetic finishes and subtle first-person idle hand movement.</p>
+        <p class="note">Four original, non-functional cosmetic props that follow modern firearm silhouettes. No firing, magazine or mechanical operation.</p>
       </div>
       <div id="helicopterOptions" class="soldier-options" hidden>
         <label for="helicopterFitSelect">STUB-WING UTILITY FIT</label>
         <select id="helicopterFitSelect">
-          <option value="clean">CLEAN WINGS — NO EXTERNAL PODS</option>
+          <option value="armed">ARMED — SEALED HARDPOINTS + PODS</option>
+          <option value="clean">CLEAN WINGS — HARDPOINTS ONLY</option>
           <option value="survey">SURVEY SENSOR PODS</option>
           <option value="rescue">SEALED RESCUE-SUPPLY CAPSULES</option>
         </select>
-        <p class="note">Short lateral stub wings with optional sealed, nonfunctional utility pods. No weapon mounts or firing systems.</p>
+        <p class="note">Apache-inspired stub wings with sealed rocket-pod housings, missile-rail fairings and launcher stations. All visual-only; no targeting or launch systems.</p>
       </div>
       <div class="swatches">
         <button class="swatch selected" data-paint="field" aria-label="Field olive" style="--paint:#596748"></button>
@@ -77,7 +78,7 @@
       <div class="slider-label"><label for="turretSlider">VISUAL ROTATION</label><output id="turretValue">0°</output></div>
       <input id="turretSlider" type="range" min="-180" max="180" value="0" step="1">
       <div class="ends"><span>−180°</span><span>0°</span><span>+180°</span></div>
-      <p class="note">Cosmetic vehicle rotation only. First-person soldier view includes fictional nonfunctional handheld props with cosmetic finishes.</p>
+      <p class="note">Cosmetic vehicle rotation only. First-person soldier view includes fictional non-functional handheld props with cosmetic finishes.</p>
       <hr>
       <div class="section-head">03 / CAMERA PRESETS <span></span></div>
       <div class="camera-grid">
@@ -92,11 +93,12 @@
         <div><b>03</b><span>Cabins, glazing, sensors, lights and fittings</span><em>BUILT</em></div>
         <div><b>04</b><span>Paint variants and exterior hardware</span><em>BUILT</em></div>
         <div><b>05</b><span>Modular soldier camouflage, armor and field kits</span><em>BUILT</em></div>
+        <div><b>06</b><span>AH-01 high-detail rotorcraft + sealed hardpoints</span><em>BUILT</em></div>
       </div>
       <div class="disclaimer">FICTIONAL GAME ASSET <b>•</b> NOT AN ENGINEERING BLUEPRINT</div>
     </aside>
   </section>
-  <footer><span>WAR / VEHICLE DEVELOPMENT</span><span>VEHICLE COLLECTION <i></i> CONCEPT BUILD 0.2.0</span></footer>
+  <footer><span>WAR / VEHICLE DEVELOPMENT</span><span>VEHICLE COLLECTION <i></i> CONCEPT BUILD 0.3.0</span></footer>
 </main>
 <script type="module" src="./src/main.js"></script>
 </body>
