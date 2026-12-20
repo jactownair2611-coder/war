@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createMBT, TANK_PAINTS } from './tank.js';
+import { createMBT, createMBT02, TANK_PAINTS } from './tank.js';
 
 const host=document.querySelector('#canvasHost');
 const loading=document.querySelector('#loadingOverlay');
 const paintSelect=document.querySelector('#paintSelect');
+const vehicleSelect=document.querySelector('#vehicleSelect');
+const vehicleModelLabel=document.querySelector('#vehicleModelLabel');
 const swatches=[...document.querySelectorAll('.swatch')];
 const slider=document.querySelector('#turretSlider');
 const turretValue=document.querySelector('#turretValue');
@@ -50,8 +52,25 @@ ring.rotation.x=Math.PI/2;ring.position.y=.145;scene.add(ring);
 const grid=new THREE.GridHelper(36,36,'#596453','#39443b');grid.position.y=-.012;
 grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
 
-let tank=createMBT({paint:'field'});tank.group.position.y=.13;scene.add(tank.group);
+let activeVehicle='mbt01';
 let autoRotate=true,autoAngle=0,manualAngle=0,lastFrame=0;
+function makeVehicle(name,paintKey){return name==='mbt02'?createMBT02({paint:paintKey}):createMBT({paint:paintKey});}
+let tank=makeVehicle(activeVehicle,'field');tank.group.position.y=.13;scene.add(tank.group);
+function updateVehicleLabel(){
+  if(vehicleModelLabel)vehicleModelLabel.textContent=activeVehicle==='mbt02'?'MBT-02 “SENTINEL”':'MBT-01 “BASTION”';
+}
+function replaceVehicle(nextVehicle=activeVehicle,nextPaint=paintSelect.value){
+  if(tank){scene.remove(tank.group);tank.dispose();}
+  activeVehicle=nextVehicle;
+  tank=makeVehicle(activeVehicle,nextPaint);
+  tank.group.position.y=.13;
+  tank.setTurretRotation(manualAngle+THREE.MathUtils.radToDeg(autoAngle));
+  scene.add(tank.group);
+  vehicleSelect.value=activeVehicle;
+  paintSelect.value=nextPaint;
+  swatches.forEach(s=>s.classList.toggle('selected',s.dataset.paint===nextPaint));
+  updateVehicleLabel();
+}
 const views={
  threequarter:{position:[9.5,6.3,10.4],target:[0,1.55,0]},
  side:{position:[.2,3.4,13.7],target:[0,1.2,0]},
@@ -62,10 +81,9 @@ const views={
 function setView(name){const v=views[name]||views.threequarter;camera.position.set(...v.position);controls.target.set(...v.target);controls.update();cameraButtons.forEach(b=>b.classList.toggle('selected',b.dataset.view===name));}
 function paint(key){
  if(!TANK_PAINTS[key]||key===tank.paint)return;
- scene.remove(tank.group);tank.dispose();tank=createMBT({paint:key});tank.group.position.y=.13;
- tank.setTurretRotation(manualAngle+THREE.MathUtils.radToDeg(autoAngle));scene.add(tank.group);
- paintSelect.value=key;swatches.forEach(s=>s.classList.toggle('selected',s.dataset.paint===key));
+ replaceVehicle(activeVehicle,key);
 }
+vehicleSelect.addEventListener('change',()=>replaceVehicle(vehicleSelect.value,paintSelect.value));
 paintSelect.addEventListener('change',()=>paint(paintSelect.value));
 swatches.forEach(s=>s.addEventListener('click',()=>paint(s.dataset.paint)));
 slider.addEventListener('input',()=>{manualAngle=Number(slider.value);turretValue.value=manualAngle+'°';turretValue.textContent=manualAngle+'°';tank.setTurretRotation(manualAngle+THREE.MathUtils.radToDeg(autoAngle));});
