@@ -89,6 +89,10 @@ function makeMaterialSet(camo,propFinish='graphite'){
     toolGlow:new THREE.MeshStandardMaterial({color:finish.glow,roughness:.28,metalness:.22,emissive:finish.glow,emissiveIntensity:.65})
   };
 }
+function ellipsoidSoldier(g,scale,pos,material,detail=20){
+  const o=new THREE.Mesh(new THREE.SphereGeometry(1,detail,16),material);
+  o.scale.set(...scale);o.position.set(...pos);o.castShadow=o.receiveShadow=true;g.add(o);return o;
+}
 function addStrap(g,a,b,width,material){
   const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
   const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
@@ -228,7 +232,7 @@ export function createINF01(options={}){
   const skin=m.skin;
 
   // Legs, articulated cloth sections, reinforced seat and lower-leg blousing.
-  box(group,[.34,.24,.46],[0,.84,0],m.fabric);
+  ellipsoidSoldier(group,[.245,.17,.245],[0,.84,0],m.fabric);
   for(const side of [-1,1]){
     const z=side*.145;
     capsuleBetween(group,[-.01,.90,z],[.015,.49,z],.115,m.fabric);
@@ -247,8 +251,9 @@ export function createINF01(options={}){
   }
 
   // Torso and layered uniform.
-  box(group,[.38,.60,.56],[0,1.28,0],m.fabric);
-  box(group,[.34,.20,.56],[0,1.01,0],m.fabricDark);
+  ellipsoidSoldier(group,[.255,.36,.285],[0,1.29,0],m.fabric,20);
+  ellipsoidSoldier(group,[.235,.15,.275],[0,1.04,0],m.fabricDark,18);
+  ellipsoidSoldier(group,[.30,.18,.30],[0,1.52,0],m.fabric,18);
   for(const side of [-1,1]){
     const z=side*.34;
     capsuleBetween(group,[0,1.49,side*.27],[.12,1.23,side*.42],.105,m.fabric);
@@ -265,9 +270,9 @@ export function createINF01(options={}){
   }
 
   // Plate carrier shell, front/back plates, shoulder straps and side cumberbund.
-  box(group,[.17,.49,.49],[.235,1.30,0],m.armor);
-  box(group,[.055,.39,.37],[.335,1.31,0],m.armorEdge);
-  box(group,[.06,.37,.33],[.374,1.31,0],m.armor);
+  ellipsoidSoldier(group,[.115,.285,.245],[.235,1.30,0],m.armor,20);
+  ellipsoidSoldier(group,[.055,.235,.185],[.335,1.31,0],m.armorEdge,20);
+  ellipsoidSoldier(group,[.04,.215,.165],[.374,1.31,0],m.armor,20);
   box(group,[.13,.47,.46],[-.22,1.30,0],m.armor);
   for(const side of [-1,1]){
     box(group,[.24,.20,.11],[.11,1.55,side*.22],m.webbing,[0,0,side*-.16]);
