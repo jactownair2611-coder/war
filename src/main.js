@@ -63,7 +63,7 @@ grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
 
 let activeVehicle='mbt01';
 let autoRotate=true,autoAngle=0,manualAngle=0,lastFrame=0;
-function makeVehicle(name,paintKey){if(name==='ah01')return createAH01({paint:paintKey,fit:helicopterFitSelect?.value||'clean'});if(name==='inf01')return createINF01({camo:paintKey,kit:kitSelect.value,prop:propSelect?.value||'assault',propFinish:propFinishSelect?.value||'graphite'});if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});if(name==='ltv05')return createLTV05({paint:paintKey});return createMBT({paint:paintKey});}
+function makeVehicle(name,paintKey){if(name==='ah01')return createAH01({paint:paintKey,fit:helicopterFitSelect?.value||'armed'});if(name==='inf01')return createINF01({camo:paintKey,kit:kitSelect.value,prop:propSelect?.value||'assault',propFinish:propFinishSelect?.value||'graphite'});if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});if(name==='ltv05')return createLTV05({paint:paintKey});return createMBT({paint:paintKey});}
 let tank=makeVehicle(activeVehicle,'field');tank.group.position.y=.13;scene.add(tank.group);
 function updateVehicleLabel(){
   const label=activeVehicle==='ah01'?'AH-01 “KESTREL” ATTACK HELICOPTER':activeVehicle==='inf01'?'INF-01 “FIELD SOLDIER”':activeVehicle==='mbt02'?'MBT-02 “SENTINEL”':activeVehicle==='mbt04'?'MBT-04 “FRONTIER”':activeVehicle==='jlars'?'JLARS AIRSPACE SUPPORT TRUCK':activeVehicle==='ltv05'?'LTV-05 “PATHFINDER”':'MBT-01 “BASTION”';
