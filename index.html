@@ -20,7 +20,7 @@
   <section class="intro">
     <div class="eyebrow">GROUND VEHICLE COLLECTION — CONCEPT SERIES</div>
     <h1>GROUND VEHICLE COLLECTION<span>.</span></h1>
-    <p>Inspect five fictional ground vehicles and the INF-01 field soldier, with procedural camouflage, layered armor, role kits, interchangeable field instruments and a first-person view.</p>
+    <p>Inspect five fictional ground vehicles and the INF-01 field soldier, with procedural camouflage, layered armor, role kits, interchangeable fictional first-person props, customizable finishes and subtle held-item animation.</p>
   </section>
   <section class="layout">
     <div class="viewer">
@@ -41,14 +41,21 @@
       <div id="soldierOptions" class="soldier-options" hidden>
         <label for="kitSelect">COSMETIC FIELD KIT</label>
         <select id="kitSelect"><option value="field">STANDARD FIELD KIT</option><option value="medic">MEDICAL KIT</option><option value="comms">COMMUNICATIONS KIT</option><option value="fieldtech">FIELD SERVICE KIT</option></select>
-        <label for="propSelect">HANDHELD FIELD INSTRUMENT</label>
+        <label for="propSelect">FICTIONAL FIRST-PERSON PROP</label>
         <select id="propSelect">
-          <option value="survey">SURVEY MAPPING SLATE</option>
-          <option value="thermal">ENVIRONMENT SENSOR</option>
-          <option value="diagnostic">FIELD DIAGNOSTIC READER</option>
-          <option value="beacon">EMERGENCY LOCATOR BEACON</option>
+          <option value="assault">PULSE ARRAY — ASSAULT-STYLE SILHOUETTE</option>
+          <option value="sniper">LONG-RANGE ARRAY — SNIPER-STYLE SILHOUETTE</option>
+          <option value="shotgun">MULTI-APERTURE PROJECTOR — SHOTGUN-STYLE SILHOUETTE</option>
+          <option value="pistol">COMPACT BEACON — PISTOL-STYLE SILHOUETTE</option>
         </select>
-        <p class="note">Modular appearance-only kit and nonfunctional field instruments. First-person props are cosmetic, not weapon replicas.</p>
+        <label for="propFinishSelect">PROP MATERIAL / FINISH</label>
+        <select id="propFinishSelect">
+          <option value="graphite">GRAPHITE CERAMIC / CYAN GLOW</option>
+          <option value="field">FIELD OLIVE / LIME GLOW</option>
+          <option value="sand">DESERT SAND / AMBER GLOW</option>
+          <option value="arctic">ARCTIC WHITE / ICE GLOW</option>
+        </select>
+        <p class="note">Four original, nonfunctional sci-fi props with cosmetic finishes and subtle first-person idle hand movement.</p>
       </div>
       <div class="swatches">
         <button class="swatch selected" data-paint="field" aria-label="Field olive" style="--paint:#596748"></button>
@@ -61,7 +68,7 @@
       <div class="slider-label"><label for="turretSlider">VISUAL ROTATION</label><output id="turretValue">0°</output></div>
       <input id="turretSlider" type="range" min="-180" max="180" value="0" step="1">
       <div class="ends"><span>−180°</span><span>0°</span><span>+180°</span></div>
-      <p class="note">Cosmetic vehicle rotation only. First-person soldier view is a visual preview with a fictional handheld scanner.</p>
+      <p class="note">Cosmetic vehicle rotation only. First-person soldier view includes fictional nonfunctional handheld props with cosmetic finishes.</p>
       <hr>
       <div class="section-head">03 / CAMERA PRESETS <span></span></div>
       <div class="camera-grid">
