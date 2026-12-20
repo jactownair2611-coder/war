@@ -141,18 +141,19 @@ function sentinelTurret(root,m){
   cyl(p,.20,.40,[2.65,.70,0],m.dark,[0,0,-Math.PI/2],24);
   cyl(p,.19,.10,[4.66,.70,0],m.edge,[0,0,-Math.PI/2],24);
   cyl(p,.20,.15,[4.78,.70,0],m.dark,[0,0,-Math.PI/2],24);
-  // Commander cupola and a nonfunctional machine-gun silhouette prop.
+  // Commander cupola with a nonfunctional observation-sensor module.
   cyl(p,.48,.20,[-.88,1.30,-.30],m.dark,[0,0,0],32);
   cyl(p,.39,.17,[-.88,1.44,-.30],m.armor,[0,0,0],32);
   hatch(p,[-1.32,1.40,.42],.48,m);
   hatch(p,[-1.32,1.40,-.93],.48,m);
-  cyl(p,.18,.24,[-.82,1.62,-.30],m.metal,[0,0,0],20);
-  box(p,[.55,.46,.12],[-.83,1.91,-.30],m.armor,[0,0,-.08]);
-  box(p,[.35,.22,.10],[-.78,2.16,-.30],m.dark);
-  cyl(p,.055,.76,[-.30,2.18,-.30],m.metal,[0,0,-Math.PI/2],14);
-  cyl(p,.076,.11,[.11,2.18,-.30],m.dark,[0,0,-Math.PI/2],14);
-  box(p,[.17,.14,.20],[-.82,2.28,-.30],m.glass);
-  const gunProp=new THREE.Group();gunProp.name='Nonfunctional machine-gun visual prop';gunProp.userData.cosmeticOnly=true;p.add(gunProp);
+  cyl(p,.18,.20,[-.82,1.62,-.30],m.metal,[0,0,0],20);
+  box(p,[.54,.36,.40],[-.83,1.92,-.30],m.dark);
+  box(p,[.44,.28,.34],[-.83,2.12,-.30],m.armor);
+  box(p,[.22,.12,.08],[-.60,2.13,-.30],m.glass);
+  box(p,[.12,.10,.25],[-.83,2.29,-.30],m.edge);
+  for(const side of [-1,1]){
+    box(p,[.08,.16,.12],[-1.08,2.04,-.30+side*.17],m.dark);
+  }
   // Roof details, rear bustle, handles, and aerials.
   box(p,[.90,.24,1.42],[-1.82,.59,0],m.dark);
   box(p,[.78,.10,1.30],[-1.86,.76,0],m.armor);
