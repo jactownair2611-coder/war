@@ -465,6 +465,74 @@ function jlarsDetailPass(root,m){
     box(root,[.58,.08,.56],[-3.10,.98,s*.80],m.dark);
   }
 }
+
+function jlarsRealismPass(root,m){
+  // More dimensional utility-truck running gear and underbody dressing.
+  for(const x of [-2.16,-.14,1.90]){
+    cyl(root,.18,.30,[x,.66,0],m.dark,[Math.PI/2,0,0],20);
+    box(root,[.18,.16,2.50],[x,.34,0],m.dark);
+    box(root,[.46,.12,2.34],[x,.22,0],m.metal);
+    for(const side of [-1,1]){
+      for(let k=0;k<10;k++){
+        const a=k*Math.PI/5;
+        box(root,[.10,.07,.035],[x+Math.cos(a)*.25,.66+Math.sin(a)*.25,side*1.75],m.metal);
+      }
+    }
+  }
+  // Front cab detailing: roof marker lamps, door glazing seals and grab handles.
+  for(const side of [-1,1]){
+    for(let i=0;i<3;i++){
+      box(root,[.20,.075,.09],[1.72+i*.48,3.015,side*.83],m.lamp);
+    }
+    box(root,[.36,.055,.045],[2.00,2.13,side*1.325],m.dark);
+    box(root,[.14,.06,.055],[2.37,2.14,side*1.345],m.metal);
+    handle(root,[1.45,2.12,side*1.32],[1.45,2.38,side*1.32],m.metal,.018);
+    // Reinforced cab step and lower sill.
+    box(root,[.84,.10,.34],[1.94,1.42,side*1.48],m.dark);
+    for(let j=0;j<5;j++)box(root,[.12,.025,.22],[1.60+j*.17,1.485,side*1.49],m.edge);
+    // Cab-side protective corner strip.
+    box(root,[.09,.68,.10],[3.33,2.03,side*1.18],m.dark);
+    box(root,[.035,.48,.04],[3.39,2.03,side*1.22],m.edge);
+  }
+  // Front fascia depth, headlamp bezels, towing eyes and bumper corner caps.
+  box(root,[.12,.48,1.72],[3.57,1.77,0],m.dark);
+  for(const side of [-1,1]){
+    box(root,[.10,.24,.42],[3.64,1.83,side*.91],m.dark);
+    box(root,[.06,.15,.30],[3.70,1.84,side*.91],m.lamp);
+    cyl(root,.075,.10,[3.72,1.30,side*1.05],m.metal,[0,0,Math.PI/2],16);
+    box(root,[.28,.10,.16],[3.55,1.02,side*1.08],m.dark);
+  }
+  // Flatbed frame cross-members, corner brackets, and restrained cargo rails.
+  for(let i=0;i<6;i++){
+    const x=-2.72+i*.55;
+    box(root,[.09,.16,2.30],[x,1.52,0],m.dark);
+    for(const side of [-1,1]){
+      box(root,[.22,.20,.08],[x,1.76,side*1.23],m.edge);
+      bolt(root,[x,1.78,side*1.29],m,.018);
+    }
+  }
+  // Additional tie-down loops and protective corners around the sealed cargo.
+  for(const x of [-2.55,-1.70,-.85,0]){
+    for(const side of [-1,1]){
+      handle(root,[x-.10,1.75,side*1.15],[x+.10,1.75,side*1.15],m.metal,.018);
+      box(root,[.12,.20,.10],[x,2.47,side*1.15],m.dark);
+    }
+  }
+  // Rear utility details: mudflap mounts, tow fittings and service lights.
+  box(root,[.18,.24,2.54],[-3.46,1.05,0],m.dark);
+  for(const side of [-1,1]){
+    box(root,[.12,.44,.42],[-2.96,.72,side*1.10],m.rubber);
+    box(root,[.16,.18,.18],[-3.53,1.48,side*.98],m.tail);
+    cyl(root,.085,.10,[-3.62,1.05,side*.88],m.metal,[0,0,Math.PI/2],16);
+  }
+  // Passive equipment housing seams and protective brackets.
+  box(root,[.68,.055,.56],[2.08,3.43,0],m.dark);
+  for(const side of [-1,1]){
+    box(root,[.08,.28,.08],[2.08,3.25,side*.30],m.metal);
+    bolt(root,[2.08,3.45,side*.24],m,.018);
+  }
+}
+
 export function createJLARS(options={}){
   const key=options.paint||'field',m=materials(key),group=new THREE.Group();
   group.name='JLARS Airspace Support Truck';group.scale.setScalar(options.scale||1);
@@ -510,6 +578,7 @@ export function createJLARS(options={}){
   cyl(group,.055,.42,[1.45,3.24,0],m.metal,[0,0,0],12);
   ball(group,.105,[1.45,3.46,0],m.edge,[1,.75,1]);
   jlarsDetailPass(group,m);
+  jlarsRealismPass(group,m);
   group.traverse(o=>{if(o.isMesh){o.userData.gameAssetPart=true;o.userData.cosmeticOnly=true;o.frustumCulled=true;}});
   return{group,turretPivot:null,paint:key,name:'JLARS Airspace Support Truck',
     setTurretRotation(){},dispose(){group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});Object.values(m).forEach(v=>v.dispose());}};
