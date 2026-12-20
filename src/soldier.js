@@ -7,6 +7,13 @@ export const SOLDIER_CAMOUFLAGE = {
   urban: { label:'Urban', colors:['#454b4a','#777e79','#272f30','#a0a39a','#5b6260'] }
 };
 
+export const PROP_FINISHES = {
+  graphite:{label:'Graphite ceramic',body:'#28343a',trim:'#82949c',glow:'#6ce5f2',roughness:.42,metalness:.48},
+  field:{label:'Field olive',body:'#4c5b42',trim:'#a0ad82',glow:'#c3e58d',roughness:.84,metalness:.12},
+  sand:{label:'Desert sand',body:'#9a845f',trim:'#d9c59a',glow:'#ffd17b',roughness:.78,metalness:.14},
+  arctic:{label:'Arctic white',body:'#cbd5d5',trim:'#687c83',glow:'#85dbf2',roughness:.38,metalness:.24}
+};
+
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function box(g,size,pos,material,rot=[0,0,0]){
   const o=new THREE.Mesh(new THREE.BoxGeometry(...size),material);
@@ -60,9 +67,10 @@ function makeCamoTexture(key){
   texture.anisotropy=4;
   return texture;
 }
-function makeMaterialSet(camo){
+function makeMaterialSet(camo,propFinish='graphite'){
   const texture=makeCamoTexture(camo);
   const palette=SOLDIER_CAMOUFLAGE[camo]||SOLDIER_CAMOUFLAGE.field;
+  const finish=PROP_FINISHES[propFinish]||PROP_FINISHES.graphite;
   return {
     fabric:new THREE.MeshStandardMaterial({map:texture,roughness:.98}),
     fabricDark:new THREE.MeshStandardMaterial({color:palette.colors[3],roughness:1}),
@@ -75,7 +83,10 @@ function makeMaterialSet(camo){
     glass:new THREE.MeshStandardMaterial({color:'#263a3b',roughness:.24,metalness:.35,emissive:'#102022',emissiveIntensity:.12}),
     patch:new THREE.MeshStandardMaterial({color:palette.colors[2],roughness:.95}),
     skin:new THREE.MeshStandardMaterial({color:'#45413a',roughness:.98}),
-    screen:new THREE.MeshStandardMaterial({color:'#83a99a',roughness:.35,emissive:'#385e54',emissiveIntensity:.28})
+    screen:new THREE.MeshStandardMaterial({color:'#83a99a',roughness:.35,emissive:'#385e54',emissiveIntensity:.28}),
+    toolBody:new THREE.MeshStandardMaterial({color:finish.body,roughness:finish.roughness,metalness:finish.metalness}),
+    toolTrim:new THREE.MeshStandardMaterial({color:finish.trim,roughness:.34,metalness:.55}),
+    toolGlow:new THREE.MeshStandardMaterial({color:finish.glow,roughness:.28,metalness:.22,emissive:finish.glow,emissiveIntensity:.65})
   };
 }
 function addStrap(g,a,b,width,material){
@@ -103,90 +114,116 @@ function addBoot(g,m,z){
     tube(g,[[.13-i*.035,.22,z-.07],[.17-i*.035,.25,z],[.13-i*.035,.22,z+.07]],.009,m.metal,6);
   }
 }
-function buildFirstPersonRig(m,propType='survey'){
+function buildFirstPersonRig(m,propType='assault'){
   const rig=new THREE.Group();
-  const sleeve=m.fabric,glove=m.rubber;
+  rig.name='INF-01 First Person Hands and Prop';
 
-  // Forearms, reinforced cuffs and gloves remain fixed to the camera in first-person view.
-  capsuleBetween(rig,[-.66,-.78,-1.05],[-.43,-.49,-.83],.115,sleeve);
-  capsuleBetween(rig,[.66,-.80,-1.06],[.43,-.48,-.83],.115,sleeve);
+  // Camera-mounted sleeves, cuffs and two gloved hands.
+  capsuleBetween(rig,[-.66,-.78,-1.05],[-.43,-.49,-.83],.115,m.fabric);
+  capsuleBetween(rig,[.66,-.80,-1.06],[.43,-.48,-.83],.115,m.fabric);
+  const hands=[];
   for(const side of [-1,1]){
-    const x=side*.43;
-    capsuleBetween(rig,[x,-.51,-.84],[x*1.02,-.43,-.88],.092,glove);
-    box(rig,[.20,.075,.16],[x,-.56,-.83],m.webbing,[0,0,side*.10]);
-    box(rig,[.17,.035,.17],[x,-.52,-.83],m.armorEdge,[0,0,side*.10]);
-    sphere(rig,.10,[x,-.42,-.88],glove,[1,.78,1.12]);
+    const hand=new THREE.Group();
+    hand.position.set(side*.43,side===1?-.45:-.49,-.90);
+    hand.userData.side=side;
+    rig.add(hand);
+    sphere(hand,.095,[0,0,0],m.rubber,[1,.82,1.05]);
+    box(hand,[.18,.055,.14],[0,-.075,.035],m.webbing,[0,0,side*.08]);
+    box(hand,[.15,.028,.13],[0,-.047,.035],m.armorEdge,[0,0,side*.08]);
+    // Separate padded fingers and thumb create a readable first-person grip.
     for(let i=0;i<4;i++){
-      const fingerX=x+side*(i-1.5)*.038;
-      capsuleBetween(rig,[fingerX,-.43,-.88],[fingerX+side*.012,-.51,-.91],.022,glove);
-      sphere(rig,.022,[fingerX+side*.012,-.51,-.91],m.armor,[1,1,.8]);
+      const fx=(i-1.5)*.042;
+      capsuleBetween(hand,[fx,-.005,.012],[fx+side*.008,-.075,-.035],.022,m.rubber);
+      sphere(hand,.022,[fx+side*.008,-.075,-.035],m.armor,[1,1,.8]);
+      box(hand,[.026,.018,.025],[fx,-.025,.035],m.armorEdge);
     }
-    capsuleBetween(rig,[x+side*.08,-.42,-.87],[x+side*.12,-.48,-.90],.026,glove);
-    for(let i=0;i<3;i++)box(rig,[.025,.03,.018],[x+(i-1)*.045,-.41,-.805],m.armorEdge);
+    capsuleBetween(hand,[side*.075,.018,-.005],[side*.13,-.055,-.035],.028,m.rubber);
+    hands.push(hand);
   }
 
-  // Four distinctly shaped, nonfunctional field instruments. None is a firearm replica.
+  // The selected prop is intentionally a fictional, inert energy/sensor device:
+  // no real-world firearm layout, trigger, magazine, chamber, or functional barrel.
   const device=new THREE.Group();
-  device.position.set(.39,-.37,-.98);
-  device.rotation.set(-.05,-.08,-.10);
+  device.position.set(.12,-.34,-1.03);
+  device.rotation.set(-.035,-.06,-.055);
   rig.add(device);
-
-  const face=(x,y,z,w,h,material)=>box(device,[w,h,.012],[x,y,z],material);
-  const cylinder=(radius,depth,pos,material)=> {
-    const o=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,depth,20),material);
+  const B=(size,pos,material,rot)=>box(device,size,pos,material,rot||[0,0,0]);
+  const lens=(radius,pos,material)=>{
+    const o=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,.022,20),material);
     o.position.set(...pos);o.rotation.x=Math.PI/2;o.castShadow=o.receiveShadow=true;device.add(o);return o;
   };
+  const fin=(x,y,z,length,material)=>{
+    B([length,.035,.045],[x,y,z],material,[0,0,.025]);
+  };
 
-  if(propType==='thermal'){
-    // Palm-sized environmental sensor with a broad sensor face and two optical windows.
-    box(device,[.27,.21,.14],[0,0,0],m.webbing);
-    box(device,[.23,.17,.035],[0,0,.085],m.armor);
-    cylinder(.052,.018,[-.065,.018,.112],m.glass);
-    cylinder(.031,.020,[.065,.018,.112],m.screen);
-    box(device,[.12,.025,.018],[0,-.075,.112],m.armorEdge);
-    for(let i=0;i<4;i++)box(device,[.025,.018,.018],[-.075+i*.05,-.12,.08],m.metal);
-    box(device,[.06,.035,.025],[0,.13,.04],m.edge);
-  }else if(propType==='diagnostic'){
-    // Rugged maintenance reader with a large display, sealed controls and a short tether.
-    box(device,[.30,.25,.10],[0,0,0],m.webbing);
-    box(device,[.26,.20,.025],[0,.015,.062],m.armor);
-    face(0,.015,.078,.205,.12,m.screen);
-    face(0,.102,.078,.17,.012,m.edge);
-    for(let i=0;i<3;i++)box(device,[.035,.025,.018],[-.075+i*.075,-.105,.07],m.metal);
-    cylinder(.024,.018,[.105,-.075,.06],m.edge);
-    tube(device,[[.13,-.10,-.02],[.20,-.16,-.08],[.18,-.23,-.13]],.012,m.metal,12);
-    box(device,[.06,.045,.025],[-.11,.13,.025],m.armorEdge);
-  }else if(propType==='beacon'){
-    // Compact emergency locator beacon with a protected cap and visible status lamps.
-    box(device,[.22,.27,.12],[0,0,0],m.webbing);
-    box(device,[.18,.21,.025],[0,-.015,.072],m.armor);
-    box(device,[.12,.055,.018],[0,.075,.09],m.edge);
-    for(let i=0;i<3;i++){
-      box(device,[.025,.025,.018],[-.055+i*.055,-.03,.091],m.screen);
+  if(propType==='sniper'){
+    // Long-range sensor array: long planar chassis, raised sensor pod and wide scan face.
+    B([.98,.16,.19],[0,0,0],m.toolBody);
+    B([.78,.055,.23],[-.02,.105,0],m.toolTrim);
+    B([.28,.20,.25],[.28,.04,0],m.toolBody);
+    B([.20,.08,.28],[.28,.17,0],m.toolTrim);
+    B([.16,.13,.12],[.28,.17,.15],m.toolGlow);
+    B([.22,.13,.26],[-.30,.02,0],m.toolTrim);
+    B([.12,.11,.17],[-.31,.12,0],m.toolBody);
+    B([.08,.055,.20],[.48,-.005,0],m.toolGlow);
+    B([.62,.045,.055],[-.02,-.13,-.14],m.toolTrim);
+    B([.62,.045,.055],[-.02,-.13,.14],m.toolTrim);
+    fin(-.03,.12,-.16,.55,m.toolBody);fin(-.03,.12,.16,.55,m.toolBody);
+    lens(.045,[.49,.02,-.045],m.toolGlow);
+    lens(.045,[.49,.02,.045],m.toolGlow);
+  }else if(propType==='shotgun'){
+    // Broad multi-aperture projector with a flat four-window scan panel.
+    B([.60,.25,.30],[0,0,0],m.toolBody);
+    B([.38,.10,.34],[.13,.12,0],m.toolTrim);
+    B([.25,.17,.36],[.29,.015,0],m.toolBody);
+    B([.11,.09,.34],[.39,.02,0],m.toolTrim);
+    for(let i=0;i<4;i++){
+      const z=-.115+i*.077;
+      B([.025,.10,.052],[.49,.02,z],m.toolGlow);
+      B([.035,.16,.025],[.27,.13,z],m.toolTrim);
     }
-    box(device,[.11,.035,.02],[0,-.105,.09],m.metal);
-    cylinder(.026,.025,[0,.17,.025],m.armorEdge);
-    box(device,[.08,.045,.03],[0,.145,.025],m.dark||m.webbing);
+    B([.24,.06,.18],[-.18,-.17,0],m.toolTrim);
+    B([.16,.08,.12],[-.18,.17,0],m.toolGlow);
+    for(let i=0;i<3;i++)B([.035,.035,.19],[-.28+i*.09,-.13,.0],m.toolBody);
+  }else if(propType==='pistol'){
+    // Compact hand beacon with a large circular sensor lens and an angled grip shell.
+    B([.31,.22,.21],[.02,.045,0],m.toolBody);
+    B([.23,.09,.24],[.07,.17,0],m.toolTrim);
+    B([.15,.12,.13],[.16,.025,.14],m.toolGlow);
+    B([.15,.24,.17],[-.04,-.17,0],m.toolBody,[0,0,-.18]);
+    B([.18,.055,.19],[-.06,-.28,0],m.toolTrim,[0,0,-.18]);
+    B([.08,.035,.22],[-.16,-.10,0],m.toolGlow);
+    lens(.07,[.19,.045,0],m.toolGlow);
+    lens(.035,[.19,.045,.02],m.glass);
+    B([.10,.035,.15],[.00,.17,-.16],m.toolBody);
   }else{
-    // Default survey slate: unmistakably a flat handheld mapping instrument.
-    box(device,[.27,.34,.065],[0,0,0],m.webbing);
-    box(device,[.245,.30,.025],[0,0,.046],m.armor);
-    face(0,.015,.064,.195,.205,m.screen);
-    face(0,.127,.064,.195,.018,m.edge);
-    face(0,-.112,.064,.195,.018,m.edge);
-    for(let i=0;i<3;i++)box(device,[.028,.028,.018],[-.065+i*.065,-.148,.065],m.metal);
-    box(device,[.11,.025,.018],[0,.175,.047],m.armorEdge);
-    for(let i=0;i<4;i++)box(device,[.018,.035,.012],[-.135+i*.09,-.02,.048],m.metal);
-    box(device,[.045,.045,.025],[.17,.12,.018],m.edge);
+    // Assault-category pulse array: compact angular chassis and split luminous sensor fins.
+    B([.64,.22,.24],[-.02,0,0],m.toolBody);
+    B([.40,.10,.29],[.04,.13,0],m.toolTrim);
+    B([.25,.12,.32],[.30,.015,0],m.toolBody);
+    B([.14,.075,.28],[.43,.02,0],m.toolTrim);
+    B([.18,.055,.34],[.02,-.14,0],m.toolTrim);
+    B([.20,.19,.13],[-.25,.035,0],m.toolBody);
+    B([.10,.08,.19],[-.27,.16,0],m.toolGlow);
+    B([.045,.14,.035],[.12,.03,-.17],m.toolGlow);
+    B([.045,.14,.035],[.12,.03,.17],m.toolGlow);
+    B([.28,.035,.05],[-.03,.19,-.18],m.toolTrim);
+    B([.28,.035,.05],[-.03,.19,.18],m.toolTrim);
+    for(let i=0;i<4;i++)B([.035,.025,.08],[-.18+i*.10,-.12,.16],m.toolGlow);
   }
+
+  // Universal molded handhold and edge guards, deliberately nonfunctional styling.
+  B([.15,.16,.15],[.12,-.22,-.02],m.toolBody,[0,0,-.12]);
+  B([.19,.035,.19],[.12,-.31,-.02],m.toolTrim);
   device.traverse(o=>{if(o.isMesh)o.userData.cosmeticOnly=true;});
   rig.userData.handheldProp=propType;
+  rig.userData.hands=hands;
+  rig.userData.device=device;
   return rig;
 }
-
 export function createINF01(options={}){
-  const camo=options.camo||'field',kit=options.kit||'field';
-  const m=makeMaterialSet(camo),group=new THREE.Group();
+  const camo=options.camo||'field',kit=options.kit||'field',propFinish=options.propFinish||'graphite';
+  const m=makeMaterialSet(camo,propFinish),group=new THREE.Group();
   group.name='INF-01 Field Soldier';
   const skin=m.skin;
 
@@ -356,10 +393,25 @@ export function createINF01(options={}){
   addPouch(group,m,[-.38,.91,-.30],[.18,.16,.14],false);
   addPouch(group,m,[-.38,.91,.30],[.18,.16,.14],false);
 
-  const firstPersonRig=buildFirstPersonRig(m,options.prop||'survey');
+  const firstPersonRig=buildFirstPersonRig(m,options.prop||'assault');
   group.traverse(o=>{if(o.isMesh){o.userData.cosmeticOnly=true;o.userData.gameAssetPart=true;}});
   return {
-    group,firstPersonRig,paint:camo,kit,name:'INF-01 Field Soldier',turretPivot:null,
+    group,firstPersonRig,paint:camo,kit,prop:options.prop||'assault',propFinish,name:'INF-01 Field Soldier',turretPivot:null,
+    updateFirstPerson(time=0){
+      const t=Number(time)||0;
+      firstPersonRig.position.y=Math.sin(t*1.55)*.004;
+      firstPersonRig.rotation.x=Math.sin(t*1.05)*.003;
+      firstPersonRig.rotation.y=Math.sin(t*.72)*.004;
+      firstPersonRig.userData.hands?.forEach((hand,index)=>{
+        const side=hand.userData.side||1;
+        hand.rotation.z=Math.sin(t*1.35+index*.4)*.012*side;
+        hand.rotation.x=Math.sin(t*1.1+index*.6)*.006;
+      });
+      if(firstPersonRig.userData.device){
+        firstPersonRig.userData.device.rotation.y=-.06+Math.sin(t*.8)*.004;
+        firstPersonRig.userData.device.rotation.x=-.035+Math.sin(t*1.2)*.003;
+      }
+    },
     setTurretRotation(){},
     dispose(){
       group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});
