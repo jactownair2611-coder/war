@@ -33,3 +33,8 @@ Open http://localhost:8000.
 `src/tank.js` exports `createMBT`, `createMBT02`, `createMBT04`, `createJLARS`, and `createLTV05`; `src/soldier.js` exports `createINF01` and its camouflage presets. INF-01's first-person rig supports the `assault`, `sniper`, `shotgun`, and `pistol` fictional prop categories, plus `graphite`, `field`, `sand`, and `arctic` cosmetic finishes. Each factory returns a Three.js group and a dispose method; turreted assets also expose a visual-only turret rotation setter.
 
 All models are fictional visual game assets, not engineering blueprints. The project does not model weapon employment, targeting, armor performance, or real-world vehicle operation.
+
+
+## AH-01 Kestrel Attack Helicopter
+
+The AH-01 Kestrel is a fictional helicopter display asset with a rounded tandem cockpit, layered canopy framing, tapered fuselage, tail boom, main and tail rotors, landing gear, exhaust housings, access panels, lights and sealed aerodynamic side fairings. Its exterior is visual only: it contains no weapons, weapon stations, targeting systems or firing mechanics. Rotor groups animate slowly for display.
