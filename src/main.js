@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createMBT, createMBT02, createMBT04, createJLARS, createLTV05, TANK_PAINTS } from './tank.js';
 import { createINF01, SOLDIER_CAMOUFLAGE, PROP_FINISHES } from './soldier.js';
+import { createAH01 } from './helicopter.js';
 
 const host=document.querySelector('#canvasHost');
 const loading=document.querySelector('#loadingOverlay');
@@ -60,10 +61,10 @@ grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
 
 let activeVehicle='mbt01';
 let autoRotate=true,autoAngle=0,manualAngle=0,lastFrame=0;
-function makeVehicle(name,paintKey){if(name==='inf01')return createINF01({camo:paintKey,kit:kitSelect.value,prop:propSelect?.value||'assault',propFinish:propFinishSelect?.value||'graphite'});if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});if(name==='ltv05')return createLTV05({paint:paintKey});return createMBT({paint:paintKey});}
+function makeVehicle(name,paintKey){if(name==='ah01')return createAH01({paint:paintKey});if(name==='inf01')return createINF01({camo:paintKey,kit:kitSelect.value,prop:propSelect?.value||'assault',propFinish:propFinishSelect?.value||'graphite'});if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});if(name==='ltv05')return createLTV05({paint:paintKey});return createMBT({paint:paintKey});}
 let tank=makeVehicle(activeVehicle,'field');tank.group.position.y=.13;scene.add(tank.group);
 function updateVehicleLabel(){
-  const label=activeVehicle==='inf01'?'INF-01 “FIELD SOLDIER”':activeVehicle==='mbt02'?'MBT-02 “SENTINEL”':activeVehicle==='mbt04'?'MBT-04 “FRONTIER”':activeVehicle==='jlars'?'JLARS AIRSPACE SUPPORT TRUCK':activeVehicle==='ltv05'?'LTV-05 “PATHFINDER”':'MBT-01 “BASTION”';
+  const label=activeVehicle==='ah01'?'AH-01 “KESTREL” ATTACK HELICOPTER':activeVehicle==='inf01'?'INF-01 “FIELD SOLDIER”':activeVehicle==='mbt02'?'MBT-02 “SENTINEL”':activeVehicle==='mbt04'?'MBT-04 “FRONTIER”':activeVehicle==='jlars'?'JLARS AIRSPACE SUPPORT TRUCK':activeVehicle==='ltv05'?'LTV-05 “PATHFINDER”':'MBT-01 “BASTION”';
   if(vehicleModelLabel)vehicleModelLabel.textContent=label;
   const turretSlider=document.querySelector('#turretSlider');
   const isSoldier=activeVehicle==='inf01';
@@ -73,7 +74,7 @@ function updateVehicleLabel(){
     [...paintSelect.options].slice(0,4).forEach((option,index)=>option.textContent=labels[index]);
   }
   if(soldierOptions)soldierOptions.hidden=!isSoldier;
-  if(turretSlider){const disabled=activeVehicle==='jlars'||activeVehicle==='ltv05'||isSoldier;turretSlider.disabled=disabled;document.querySelector('#turretValue').textContent=disabled?'N/A':'0°';}
+  if(turretSlider){const disabled=activeVehicle==='jlars'||activeVehicle==='ltv05'||activeVehicle==='ah01'||isSoldier;turretSlider.disabled=disabled;document.querySelector('#turretValue').textContent=disabled?'N/A':'0°';}
   const fpButton=document.querySelector('[data-view="firstperson"]');
   if(fpButton)fpButton.disabled=!isSoldier;
 }
