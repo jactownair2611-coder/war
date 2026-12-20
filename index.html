@@ -20,7 +20,7 @@
   <section class="intro">
     <div class="eyebrow">GROUND VEHICLE COLLECTION — CONCEPT SERIES</div>
     <h1>GROUND VEHICLE COLLECTION<span>.</span></h1>
-    <p>Inspect five fictional ground vehicles and the INF-01 field soldier, with selectable camouflage, armor, equipment kits and a first-person view.</p>
+    <p>Inspect five fictional ground vehicles and the INF-01 field soldier, with procedural camouflage, layered armor, role kits, interchangeable field instruments and a first-person view.</p>
   </section>
   <section class="layout">
     <div class="viewer">
@@ -41,7 +41,14 @@
       <div id="soldierOptions" class="soldier-options" hidden>
         <label for="kitSelect">COSMETIC FIELD KIT</label>
         <select id="kitSelect"><option value="field">STANDARD FIELD KIT</option><option value="medic">MEDICAL KIT</option><option value="comms">COMMUNICATIONS KIT</option><option value="fieldtech">FIELD SERVICE KIT</option></select>
-        <p class="note">Appearance-only equipment presets. No real-world weapon model or operating detail.</p>
+        <label for="propSelect">HANDHELD FIELD INSTRUMENT</label>
+        <select id="propSelect">
+          <option value="survey">SURVEY MAPPING SLATE</option>
+          <option value="thermal">ENVIRONMENT SENSOR</option>
+          <option value="diagnostic">FIELD DIAGNOSTIC READER</option>
+          <option value="beacon">EMERGENCY LOCATOR BEACON</option>
+        </select>
+        <p class="note">Modular appearance-only kit and nonfunctional field instruments. First-person props are cosmetic, not weapon replicas.</p>
       </div>
       <div class="swatches">
         <button class="swatch selected" data-paint="field" aria-label="Field olive" style="--paint:#596748"></button>
