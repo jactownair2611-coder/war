@@ -86,6 +86,27 @@ function hatch(g,p,r,m){
  cyl(g,r*.82,r*.82,.07,[p[0],p[1]+.07,p[2]],m.armor,[0,0,0],28);
  handle(g,[p[0]-r*.34,p[1]+.12,p[2]+r*.6],[p[0]+r*.34,p[1]+.12,p[2]+r*.6],m);
 }
+function forwardObservationPod(p,m,scale=1){
+ // Long, fully sealed optical/survey fairing: no bore, muzzle or firing hardware.
+ const s=scale;
+ box(p,[.58*s,.24*s,.56*s],[.64*s,1.08*s,0],m.dark);
+ sphere(p,[.92*s,.25*s,.31*s],[1.38*s,1.17*s,0],m.armor,32);
+ sphere(p,[.57*s,.16*s,.25*s],[1.79*s,1.19*s,0],m.edge,28);
+ // Prominent closed optical face makes this an observation module, not a cannon.
+ sphere(p,[.13*s,.14*s,.17*s],[2.22*s,1.17*s,0],m.glass,24);
+ for(const side of [-1,1]){
+  box(p,[.54*s,.045*s,.035*s],[1.35*s,1.40*s,side*.18*s],m.dark);
+  box(p,[.24*s,.12*s,.045*s],[1.80*s,1.19*s,side*.245*s],m.glass);
+  box(p,[.18*s,.045*s,.07*s],[1.55*s,1.31*s,side*.255*s],m.metal);
+  detailBolt(p,[.91*s,1.18*s,side*.285*s],m,.014*s);
+ }
+ // Top service hatch and cable guards.
+ box(p,[.34*s,.035*s,.22*s],[1.32*s,1.43*s,0],m.dark);
+ for(const side of [-1,1]){
+  tube(p,[[.87*s,1.20*s,side*.27*s],[.95*s,1.37*s,side*.29*s],[1.34*s,1.37*s,side*.29*s]],.014*s,m.metal,false,12);
+ }
+}
+
 function createTankTop(g,m,type){
  const pivot=new THREE.Group();pivot.position.set(-.05,1.88,0);g.add(pivot);
  cyl(pivot,1.27,1.32,.18,[0,.03,0],m.dark,[0,0,0],40);
@@ -100,8 +121,7 @@ function createTankTop(g,m,type){
   }
   hatch(pivot,[-.78,1.17,-.22],.43,m);
   hatch(pivot,[-1.18,.91,.64],.32,m);
-  box(pivot,[.52,.22,.5],[.30,1.28,-.60],m.dark);
-  box(pivot,[.36,.13,.32],[.30,1.43,-.60],m.edge);
+  forwardObservationPod(pivot,m,1.0);
  }else{
   profile(pivot,[[-1.43,.18],[-1.18,.66],[-.66,.96],[.65,.94],[1.34,.63],[1.52,.19]],2.08,m.armor,.10);
   box(pivot,[1.48,.13,1.22],[-.02,.94,0],m.hull);
@@ -112,7 +132,7 @@ function createTankTop(g,m,type){
    box(pivot,[.22,.12,.055],[.63,.81,side*1.06],m.glass);
   }
   hatch(pivot,[-.92,1.04,0],.38,m);
-  box(pivot,[.38,.16,.34],[.52,1.15,0],m.dark);
+  forwardObservationPod(pivot,m,.84);
  }
  for(const side of [-1,1]){
   for(let i=0;i<7;i++)cyl(pivot,.018,.018,.022,[-.9+i*.28,.40,side*1.20],m.bolt,[Math.PI/2,0,0],8);
