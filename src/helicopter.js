@@ -135,6 +135,28 @@ export function createAH01(options = {}) {
   // Lower windshield sill
   tube(fuselage, [[0.35, 1.48, -0.52], [0.35, 1.50, 0], [0.35, 1.48, 0.52]], 0.032, m.edge, false, 16);
 
+  // Tandem cockpit interior: seats, restraint belts, consoles and instrument displays.
+  for (const seatX of [1.52, 0.48]) {
+    box(fuselage, [0.62, 0.14, 0.58], [seatX, 1.31, 0], m.seat);
+    box(fuselage, [0.18, 0.64, 0.54], [seatX - 0.22, 1.66, 0], m.seat, [0, 0, -0.10]);
+    box(fuselage, [0.20, 0.18, 0.42], [seatX - 0.29, 2.02, 0], m.dark);
+    for (const side of [-1, 1]) {
+      tube(fuselage, [[seatX - 0.02, 1.80, side * 0.22], [seatX - 0.10, 1.49, side * 0.22]], 0.018, m.edge, false, 10);
+    }
+  }
+  box(fuselage, [0.36, 0.22, 1.02], [2.10, 1.48, 0], m.dark, [0, 0, -0.12]);
+  box(fuselage, [0.055, 0.15, 0.80], [2.30, 1.57, 0], m.edge, [0, 0, -0.12]);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) box(fuselage, [0.025, 0.075, 0.18], [2.34, 1.61, side * (0.28 + i * 0.20)], m.glass);
+    box(fuselage, [0.58, 0.10, 0.22], [0.95, 1.43, side * 0.40], m.dark);
+    for (let i = 0; i < 4; i++) cyl(fuselage, 0.055, 0.055, 0.025, [0.82 + i * 0.13, 1.50, side * 0.49], m.edge, [Math.PI / 2, 0, 0], 16);
+    tube(fuselage, [[1.62, 1.42, side * 0.18], [1.72, 1.68, side * 0.18], [1.76, 1.87, side * 0.18]], 0.025, m.metal, false, 14);
+    sphere(fuselage, [0.07, 0.07, 0.07], [1.76, 1.90, side * 0.18], m.edge, 12);
+  }
+  box(fuselage, [1.95, 0.06, 0.86], [0.95, 1.17, 0], m.dark);
+  tube(fuselage, [[0.10, 1.20, -0.42], [0.95, 1.20, -0.42], [1.85, 1.20, -0.42]], 0.022, m.metal, false, 16);
+  tube(fuselage, [[0.10, 1.20, 0.42], [0.95, 1.20, 0.42], [1.85, 1.20, 0.42]], 0.022, m.metal, false, 16);
+
   // Chin sensor turret (sealed visual only)
   ellipsoid(fuselage, [0.48, 0.28, 0.42], [2.72, 0.92, 0], m.dark, 28);
   ellipsoid(fuselage, [0.28, 0.20, 0.30], [2.82, 0.72, 0], m.edge, 24);
@@ -174,12 +196,10 @@ export function createAH01(options = {}) {
     box(fuselage, [1.8, 0.04, 0.03], [0.4, 0.95, side * 0.72], m.dust, [0, 0, side * 0.08]);
   }
 
-  // === STUB WINGS + SEALED HARDPOINTS (Apache-style) ===
+  // === SHORT STUB WINGS + OPTIONAL UTILITY EQUIPMENT ===
   const stubWings = new THREE.Group();
   fuselage.add(stubWings);
-
   for (const side of [-1, 1]) {
-    // Main wing plank
     const wingShape = new THREE.Shape();
     wingShape.moveTo(0.35, 0);
     wingShape.lineTo(0.18, 0.85);
@@ -198,68 +218,29 @@ export function createAH01(options = {}) {
     wing.scale.z = side;
     wing.castShadow = wing.receiveShadow = true;
     stubWings.add(wing);
-
-    // Wing root reinforcement
     ellipsoid(stubWings, [0.48, 0.18, 0.28], [-0.15, 1.22, side * 0.85], m.dark, 24);
-
-    // Leading / trailing edge detail
     tube(stubWings, [[0.30, 1.35, side * 0.82], [0.12, 1.35, side * 1.55], [-0.12, 1.35, side * 2.65]], 0.032, m.edge, false, 28);
     tube(stubWings, [[-0.72, 1.35, side * 0.82], [-0.62, 1.35, side * 1.55], [-0.48, 1.35, side * 2.62]], 0.020, m.dark, false, 26);
-
-    // Tip
     ellipsoid(stubWings, [0.14, 0.08, 0.12], [-0.68, 1.28, side * 2.72], m.edge, 18);
-
-    // === SEALED HARDPOINT STATIONS (visual only) ===
-    // Inner station – rocket-pod style housing
-    const podX = -0.35;
-    const podZ = side * 1.55;
-    // Main cylindrical pod body
-    cyl(stubWings, 0.16, 0.16, 0.95, [podX, 1.05, podZ], m.dark, [0, 0, Math.PI / 2], 28);
-    // Nose cone (sealed)
-    ellipsoid(stubWings, [0.18, 0.16, 0.16], [podX + 0.52, 1.05, podZ], m.edge, 20);
-    // Rear bulkhead + mounting pylon
-    box(stubWings, [0.12, 0.22, 0.28], [podX - 0.52, 1.12, podZ], m.metal);
-    box(stubWings, [0.18, 0.08, 0.14], [podX - 0.35, 1.28, podZ], m.edge);
-    // Tube face details (sealed, non-functional)
     for (let i = 0; i < 3; i++) {
+      box(stubWings, [0.28, 0.035, 0.18], [-0.18 - i * 0.12, 1.24, side * (1.10 + i * 0.45)], m.dark);
       for (let j = 0; j < 3; j++) {
-        if (i === 1 && j === 1) continue;
-        const ox = (i - 1) * 0.08;
-        const oy = (j - 1) * 0.08;
-        cyl(stubWings, 0.025, 0.025, 0.04, [podX + 0.48, 1.05 + oy, podZ + ox], m.black, [0, 0, Math.PI / 2], 10);
+        cyl(stubWings, 0.012, 0.012, 0.018, [-0.29 - i * 0.12 + j * 0.07, 1.27, side * (1.15 + i * 0.45)], m.metal, [Math.PI / 2, 0, 0], 8);
       }
     }
-
-    // Outer station – missile-rail style sealed fairing
-    const railX = -0.48;
-    const railZ = side * 2.25;
-    box(stubWings, [0.85, 0.10, 0.12], [railX, 1.08, railZ], m.dark);
-    box(stubWings, [0.70, 0.06, 0.08], [railX, 1.15, railZ], m.edge);
-    // Front and rear sealed end caps
-    ellipsoid(stubWings, [0.08, 0.07, 0.08], [railX + 0.45, 1.08, railZ], m.metal, 14);
-    ellipsoid(stubWings, [0.08, 0.07, 0.08], [railX - 0.45, 1.08, railZ], m.metal, 14);
-    // Pylon attachment
-    box(stubWings, [0.22, 0.18, 0.10], [railX, 1.22, railZ], m.metal);
-
-    // Mid station – additional sealed launcher housing
-    const midX = -0.40;
-    const midZ = side * 1.90;
-    box(stubWings, [0.72, 0.14, 0.16], [midX, 1.02, midZ], m.body);
-    box(stubWings, [0.55, 0.08, 0.12], [midX, 1.12, midZ], m.dark);
-    cyl(stubWings, 0.06, 0.06, 0.55, [midX + 0.05, 1.02, midZ], m.edge, [0, 0, Math.PI / 2], 16);
   }
-
-  // Utility fit options still available but now sit alongside the hardpoints
-  const utilityFit = options.fit || 'armed';
+  const utilityFit = options.fit || 'clean';
   if (utilityFit === 'survey') {
     for (const side of [-1, 1]) {
-      ellipsoid(stubWings, [0.38, 0.14, 0.18], [-0.55, 0.95, side * 1.35], m.dark, 24);
-      ellipsoid(stubWings, [0.14, 0.10, 0.12], [-0.55, 0.92, side * 1.52], m.glass, 16);
+      ellipsoid(stubWings, [0.40, 0.16, 0.20], [-0.55, 0.97, side * 1.48], m.dark, 24);
+      ellipsoid(stubWings, [0.16, 0.11, 0.13], [-0.55, 0.94, side * 1.66], m.glass, 16);
+      box(stubWings, [0.22, 0.045, 0.27], [-0.55, 1.10, side * 1.48], m.edge);
     }
   } else if (utilityFit === 'rescue') {
     for (const side of [-1, 1]) {
-      ellipsoid(stubWings, [0.42, 0.18, 0.22], [-0.55, 0.92, side * 1.35], m.body, 24);
-      box(stubWings, [0.28, 0.05, 0.30], [-0.55, 1.02, side * 1.35], m.edge);
+      ellipsoid(stubWings, [0.44, 0.18, 0.23], [-0.55, 0.94, side * 1.48], m.body, 24);
+      box(stubWings, [0.30, 0.055, 0.34], [-0.55, 1.08, side * 1.48], m.edge);
+      box(stubWings, [0.10, 0.20, 0.25], [-0.55, 0.94, side * 1.48], m.dark);
     }
   }
 
@@ -351,6 +332,17 @@ export function createAH01(options = {}) {
   tube(fuselage, [[-4.60, 1.85, 0], [-4.75, 1.15, 0], [-4.78, 0.55, 0]], 0.035, m.metal);
   cyl(fuselage, 0.14, 0.14, 0.10, [-4.78, 0.48, 0], m.rubber, [Math.PI / 2, 0, 0], 20);
   cyl(fuselage, 0.06, 0.06, 0.12, [-4.78, 0.48, 0], m.edge, [Math.PI / 2, 0, 0], 14);
+
+  // Raised intake lips, dark recesses, protective grille bars and gear-door fairings.
+  for (const side of [-1, 1]) {
+    ellipsoid(fuselage, [0.58, 0.20, 0.30], [-0.92, 2.34, side * 0.48], m.dark, 28);
+    ellipsoid(fuselage, [0.40, 0.12, 0.24], [-0.88, 2.40, side * 0.48], m.black, 24);
+    for (let i = 0; i < 5; i++) box(fuselage, [0.035, 0.13, 0.28], [-1.18 + i * 0.14, 2.40, side * 0.49], m.metal);
+    cyl(fuselage, 0.075, 0.075, 0.14, [-1.35, 0.58, side * 0.82], m.edge, [0, 0, 0], 16);
+    cyl(fuselage, 0.075, 0.075, 0.14, [1.20, 0.58, side * 0.84], m.edge, [0, 0, 0], 16);
+    box(fuselage, [0.48, 0.09, 0.28], [-1.37, 0.86, side * 0.80], m.body);
+    box(fuselage, [0.48, 0.09, 0.28], [1.22, 0.86, side * 0.82], m.body);
+  }
 
   // === ENGINE DECK / INTAKES ===
   for (const side of [-1, 1]) {
