@@ -4,22 +4,22 @@ Browser-based Three.js vehicle-art prototype with an expanded fictional collecti
 
 ## Vehicle collection
 - **MBT-01 “Bastion”** and **MBT-02 “Sentinel”** — two distinct tracked heavy-vehicle silhouettes with detailed hulls, display turrets, tracks, and cosmetic exterior fittings.
-- **MBT-03 “Bulwark”** — additional heavy tracked vehicle with angular armor surfaces and a sealed, nonfunctional observation turret.
-- **MBT-05 “Lynx”** — compact tracked reconnaissance vehicle with a raised sensor cupola and detailed running gear.
+- **MBT-03 “Bulwark”** — an additional heavy tracked vehicle with angular armor surfaces and a sealed, nonfunctional observation turret.
+- **MBT-05 “Lynx”** — a compact tracked reconnaissance vehicle with a raised sensor cupola and detailed running gear.
 - **MBT-04 “Frontier”** and **APC-06 “Badger”** — protected troop transports, including a new 8x8 carrier with divided cabin glazing, passenger windows, rear access doors, steps, lights, and exterior hardware.
-- **IFV-07 “Marten”** — six-wheel infantry carrier with an enclosed passenger compartment and sealed observation cupola.
-- **MED-08 “Lifeline”** — protected medical transport with patient-compartment windows, rear access doors, medical markings, and emergency beacons.
-- **ENG-09 “Mule”** — tracked engineering/recovery support vehicle with a folded display boom, service deck, and utility blade.
+- **IFV-07 “Marten”** — a six-wheel infantry carrier with an enclosed passenger compartment and sealed observation cupola.
+- **MED-08 “Lifeline”** — a protected medical transport with patient-compartment windows, rear access doors, medical markings, and emergency beacons.
+- **ENG-09 “Mule”** — a tracked engineering/recovery support vehicle with a folded display boom, service deck, and utility blade.
 - **JLARS** and **AAS-10 “Horizon”** — support trucks. Horizon is a passive airspace-surveillance and communications display vehicle with a rotating sensor panel; it has no interception, targeting, or engagement functions.
-- **LTV-05 “Pathfinder”** — compact 4x4 light utility transport with four seats, roll cage, doors, divided glazing, and a detailed utility deck.
-- **AH-01 “Kestrel”** — tandem-seat helicopter with a tapered lofted fuselage, detailed canopy frames, cockpit seats and instrument panels, engine fairings and intake details, four-blade main rotor, side-mounted tail rotor, landing gear, stub wings, surface panels, lights, and antennas. Selectable clean, survey-sensor, and rescue-supply fits are visual-only.
+- **LTV-05 “Pathfinder”** — a compact 4x4 light utility transport with four seats, roll cage, doors, divided glazing, and a detailed utility deck.
+- **AH-01 “Kestrel”** — a tandem-seat helicopter with a tapered lofted fuselage, detailed canopy frames, cockpit seats and instrument panels, engine fairings and intake details, four-blade main rotor, side-mounted tail rotor, landing gear, stub wings, surface panels, lights, and antennas. Selectable clean, survey-sensor, and rescue-supply fits are visual-only.
 - **INF-01 “Field Soldier”** — procedural camouflage, layered uniform and armor, selectable cosmetic kits, and a first-person preview with original nonfunctional sci-fi props.
 
 All models are fictional visual game assets, not engineering blueprints. Turrets and sensor assemblies are display-only. The airspace-surveillance vehicle is not an operational anti-air system; there are no weapon, targeting, interception, or firing mechanics.
 
 ## Run locally
 Serve this folder with a local web server (ES modules do not work reliably from the file protocol):
-```bash
+```
 python -m http.server 8000
 ```
 Open http://localhost:8000.
