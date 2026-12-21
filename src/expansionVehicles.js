@@ -145,12 +145,19 @@ function sideCross(g,x,y,z,side,m,size=.32){
  box(g,[.065,size,.036],[x,y,z+side*.04],m.white);
 }
 function makeResult(group,name,key,pivot=null,update=null){
- group.traverse(o=>{if(o.isMesh){o.userData.gameAssetPart=true;o.userData.cosmeticOnly=true;o.frustumCulled=true;}});
+ const ownedMaterials=new Set();
+ group.traverse(o=>{
+  if(o.isMesh){
+   o.userData.gameAssetPart=true;o.userData.cosmeticOnly=true;o.frustumCulled=true;
+   if(Array.isArray(o.material))o.material.forEach(material=>ownedMaterials.add(material));
+   else if(o.material)ownedMaterials.add(o.material);
+  }
+ });
  return {
   group,name,paint:key,turretPivot:pivot,
   setTurretRotation(degrees){if(pivot)pivot.rotation.y=THREE.MathUtils.degToRad(degrees);},
   updateFirstPerson: update||undefined,
-  dispose(){group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});}
+  dispose(){group.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});ownedMaterials.forEach(material=>material.dispose());}
  };
 }
 
