@@ -144,6 +144,137 @@ function sideCross(g,x,y,z,side,m,size=.32){
  box(g,[size,.065,.035],[x,y,z+side*.04],m.white);
  box(g,[.065,size,.036],[x,y,z+side*.04],m.white);
 }
+
+function detailBolt(g,p,m,r=.016){
+ cyl(g,r,r,.024,p,m.bolt,[Math.PI/2,0,0],8);
+}
+function sideArmorPanel(g,x,y,z,w,h,side,m){
+ box(g,[w,h,.065],[x,y,z],m.dark);
+ box(g,[w-.07,h-.07,.035],[x,y,z+side*.04],m.armor);
+ box(g,[.045,h-.09,.035],[x-w*.5+.045,y,z+side*.065],m.edge);
+ box(g,[.045,h-.09,.035],[x+w*.5-.045,y,z+side*.065],m.edge);
+ for(const dx of [-w*.5+.07,w*.5-.07]){
+  for(const dy of [-h*.5+.055,h*.5-.055])detailBolt(g,[x+dx,y+dy,z+side*.075],m);
+ }
+}
+function sideVentBank(g,x,y,z,w,side,m,count=6){
+ box(g,[w,.28,.065],[x,y,z],m.dark);
+ box(g,[w-.05,.22,.025],[x,y,z+side*.04],m.hull);
+ for(let i=0;i<count;i++){
+  const yy=y-.085+i*(.17/(count-1));
+  box(g,[w-.10,.022,.035],[x,yy,z+side*.065],m.metal,[0,0,(i%2?-.025:.025)]);
+ }
+ for(const dx of [-w*.43,w*.43])detailBolt(g,[x+dx,y,z+side*.08],m,.014);
+}
+function wheelDetailPass(g,m,axles,width){
+ const outerZ=width*.52+.22;
+ for(const side of [-1,1]){
+  const z=side*outerZ;
+  for(const x of axles){
+   const pts=[];
+   for(let i=0;i<=16;i++){
+    const a=Math.PI*i/16;
+    pts.push([x+Math.cos(a)*.53,.64+Math.sin(a)*.53,z]);
+   }
+   tube(g,pts,.052,m.dark,false,32);
+   tube(g,[[x-.38,.43,side*(width*.25)],[x-.12,.58,side*(width*.39)],[x+.24,.82,side*(width*.50)]],.045,m.metal,false,14);
+   for(const a of [.35,.88,1.42,1.75,2.28,2.82]){
+    detailBolt(g,[x+Math.cos(a)*.55,.64+Math.sin(a)*.55,z+side*.035],m,.013);
+   }
+   box(g,[.16,.07,.12],[x-.34,.38,side*(outerZ-.02)],m.rubber);
+  }
+  // Reinforced side sill and non-slip access steps.
+  box(g,[5.2,.13,.12],[0,1.02,side*(width*.53)],m.dark);
+  box(g,[.96,.09,.30],[.15,.88,side*(width*.58)],m.edge);
+  for(let i=0;i<5;i++)box(g,[.15,.025,.21],[-.25+i*.20,.94,side*(width*.59)],m.dark);
+  // Rear mudflap and the paired recovery/tow fittings.
+  box(g,[.22,.42,.08],[axles[0]-.40,.47,side*(outerZ+.02)],m.rubber);
+  tube(g,[[axles[0]-.42,.70,side*(width*.48)],[axles[0]-.50,.45,side*(outerZ+.02)],[axles[0]-.34,.32,side*(outerZ+.02)]],.032,m.metal,false,12);
+ }
+}
+function trackedDetailPass(g,m){
+ for(const side of [-1,1]){
+  const z=side*1.82;
+  for(let i=0;i<5;i++){
+   const x=-2.18+i*1.08;
+   sideArmorPanel(g,x,1.27,z,.72,.27,side,m);
+   if(i%2===0){
+    handle(g,[x-.17,1.48,side*1.69],[x+.17,1.48,side*1.69],m.metal,.014);
+   }
+  }
+  sideVentBank(g,-2.38,1.72,side*1.46,.78,side,m,5);
+  for(const x of [-2.82,2.82]){
+   box(g,[.13,.34,.16],[x,.90,side*1.62],m.rubber);
+   detailBolt(g,[x,.92,side*1.73],m,.018);
+  }
+ }
+ // Deck lifting eyes and flush service covers.
+ for(const x of [-2.75,-1.70,1.72,2.68]){
+  for(const side of [-1,1]){
+   tube(g,[[x-.10,1.98,side*.92],[x,2.10,side*.92],[x+.10,1.98,side*.92]],.018,m.metal,false,12);
+  }
+ }
+}
+function tankObservationDetailPass(p,m,variant='heavy'){
+ const half=variant==='heavy'?1.18:1.08;
+ for(const side of [-1,1]){
+  sideArmorPanel(p,-.05,.62,side*half,.72,.25,side,m);
+  // Recessed observation glass, armored surrounds and small brow pieces.
+  box(p,[.34,.22,.12],[.73,.82,side*(half-.03)],m.dark);
+  box(p,[.23,.12,.055],[.75,.83,side*(half+.045)],m.glass);
+  box(p,[.38,.045,.15],[.73,.96,side*(half-.01)],m.edge);
+  for(const x of [-.22,.02,.26])detailBolt(p,[x,.98,side*.72],m,.014);
+  handle(p,[-.55,.79,side*(half-.02)],[-.22,.79,side*(half-.02)],m.metal,.014);
+  // Small sealed periscope housings; no aiming or engagement functionality.
+  box(p,[.20,.10,.20],[-.42,1.09,side*.48],m.dark);
+  box(p,[.11,.04,.11],[-.42,1.15,side*.48],m.glass);
+ }
+ // Rear equipment bustle with louvered covers and reinforced corners.
+ box(p,[1.08,.34,1.34],[-1.28,.50,0],m.dark);
+ box(p,[.98,.10,1.24],[-1.28,.72,0],m.edge);
+ for(const side of [-1,1]){
+  for(let i=0;i<5;i++)box(p,[.055,.035,.44],[-1.28,.53,side*(.37+i*.075)],m.metal);
+  for(const x of [-1.72,-.84])detailBolt(p,[x,.68,side*.64],m,.016);
+  box(p,[.16,.18,.12],[-1.78,.55,side*.72],m.armor);
+ }
+ // Roof service module and observation cupola cap.
+ box(p,[.62,.16,.50],[.35,1.08,0],m.dark);
+ box(p,[.48,.07,.36],[.35,1.19,0],m.edge);
+ for(const side of [-1,1]){
+  box(p,[.22,.09,.12],[.35,1.25,side*.12],m.glass);
+  tube(p,[[.05,1.04,side*.30],[.05,1.28,side*.34],[.20,1.32,side*.34]],.014,m.metal,false,12);
+ }
+}
+function addFrontGrille(g,m,x,y,width){
+ box(g,[.085,.42,width],[x,y,0],m.dark);
+ for(let i=0;i<8;i++){
+  box(g,[.035,.028,width*.86],[x+.052,y-.16+i*.046,0],m.metal);
+ }
+ for(const side of [-1,1]){
+  box(g,[.16,.24,.12],[x+.04,y-.20,side*(width*.42)],m.edge);
+  box(g,[.08,.14,.065],[x+.10,y-.20,side*(width*.43)],m.lamp);
+  cyl(g,.085,.085,.16,[x+.12,y-.38,side*(width*.39)],m.metal,[0,0,Math.PI/2],16);
+ }
+}
+function addHingeSet(g,x,y,z,side,m,count=3){
+ for(let i=0;i<count;i++){
+  const yy=y+(i-(count-1)/2)*.22;
+  box(g,[.08,.13,.055],[x,yy,z],m.metal);
+  detailBolt(g,[x+.035,yy,z+side*.035],m,.014);
+ }
+}
+function expansionTankSideDetails(g,m){
+ for(const side of [-1,1]){
+  for(const x of [-2.30,-1.12,.10,1.28]){
+   sideArmorPanel(g,x,1.30,side*1.45,.74,.27,side,m);
+  }
+  sideVentBank(g,-2.50,1.74,side*1.36,.62,side,m,5);
+  for(const x of [-2.65,-1.55,-.45,.65,1.65]){
+   handle(g,[x-.11,1.79,side*1.37],[x+.11,1.79,side*1.37],m.metal,.014);
+  }
+ }
+}
+
 function makeResult(group,name,key,pivot=null,update=null){
  const ownedMaterials=new Set();
  group.traverse(o=>{
@@ -165,6 +296,7 @@ function makeResult(group,name,key,pivot=null,update=null){
 export function createMBT03(options={}){
  const key=options.paint||'field',m=materials(key),g=new THREE.Group();g.name='MBT-03 Bulwark';
  trackedBase(g,m,'heavy');
+ trackedDetailPass(g,m);
  profile(g,[[-3.30,1.36],[-2.90,2.03],[-2.35,2.25],[2.28,2.17],[3.18,1.60],[3.42,1.32]],3.02,m.armor,.07);
  box(g,[4.95,.14,2.82],[-.02,2.08,0],m.dark);
  for(const side of [-1,1]){
@@ -173,6 +305,7 @@ export function createMBT03(options={}){
   box(g,[.82,.16,.45],[-2.56,2.16,side*1.10],m.hull);
  }
  const pivot=createTankTop(g,m,'bulwark');
+ tankObservationDetailPass(pivot,m,'heavy');
  return makeResult(g,'MBT-03 “BULWARK”',key,pivot);
 }
 
@@ -180,6 +313,7 @@ export function createMBT03(options={}){
 export function createMBT05(options={}){
  const key=options.paint||'field',m=materials(key),g=new THREE.Group();g.name='MBT-05 Lynx';
  trackedBase(g,m,'light');
+ trackedDetailPass(g,m);
  profile(g,[[-3.24,1.30],[-2.90,1.90],[-2.32,2.05],[2.24,1.98],[3.10,1.48],[3.35,1.26]],2.84,m.hull,.09);
  box(g,[4.72,.13,2.66],[-.02,1.92,0],m.dark);
  for(const side of [-1,1]){
@@ -188,6 +322,7 @@ export function createMBT05(options={}){
   sphere(g,[.14,.10,.11],[2.95,1.55,side*1.30],m.lamp,14);
  }
  const pivot=createTankTop(g,m,'lynx');
+ tankObservationDetailPass(pivot,m,'compact');
  pivot.scale.set(.84,.88,.84);
  return makeResult(g,'MBT-05 “LYNX”',key,pivot);
 }
@@ -221,6 +356,9 @@ export function createAPC06(options={}){
   box(g,[.20,.22,.12],[-3.20,1.15,side*1.28],m.dark);
   box(g,[.12,.15,.06],[-3.29,1.16,side*1.33],m.red);
  }
+ wheelDetailPass(g,m,[-2.34,-.78,.78,2.34],2.82);
+ expansionTankSideDetails(g,m);
+ addFrontGrille(g,m,3.52,1.34,1.62);
  // Rear split access door and ramp hardware.
  box(g,[.08,.98,1.17],[-3.57,1.34,0],m.dark);
  box(g,[.035,.78,.52],[-3.63,1.34,-.28],m.armor);
@@ -228,6 +366,7 @@ export function createAPC06(options={}){
  for(const z of [-.62,.62])for(let i=0;i<3;i++)cyl(g,.055,.055,.08,[-3.67,1.08+i*.23,z],m.metal,[0,Math.PI/2,0],12);
  // Roof hatches are closed cosmetic details; no weapon station.
  for(const z of [-.62,.62])hatch(g,[-.55,2.31,z],.34,m);
+ for(const side of [-1,1])addHingeSet(g,-3.60,1.36,side*.54,side,m,4);
  box(g,[1.16,.10,1.08],[-2.22,2.22,0],m.edge);
  return makeResult(g,'APC-06 “BADGER” 8x8 TROOP CARRIER',key);
 }
@@ -252,11 +391,20 @@ export function createIFV07(options={}){
   box(g,[.14,.14,.06],[2.98,1.24,side*1.14],m.lamp);
  }
  for(const z of [-.56,.56])hatch(g,[-.28,2.13,z],.33,m);
+ wheelDetailPass(g,m,[-1.94,0,1.94],2.78);
+ expansionTankSideDetails(g,m);
+ addFrontGrille(g,m,3.22,1.30,1.52);
  const sensor=new THREE.Group();sensor.position.set(-.20,2.10,0);g.add(sensor);
  cyl(sensor,.52,.55,.16,[0,.06,0],m.dark,[0,0,0],32);
+ cyl(sensor,.44,.46,.10,[0,.17,0],m.edge,[0,0,0],32);
  sphere(sensor,[.54,.28,.47],[0,.32,0],m.armor,24);
  box(sensor,[.48,.22,.18],[.16,.40,.32],m.dark);
  box(sensor,[.25,.12,.06],[.16,.42,.42],m.glass);
+ for(const side of [-1,1]){
+  box(sensor,[.22,.14,.08],[-.22,.42,side*.43],m.dark);
+  box(sensor,[.13,.07,.04],[-.22,.43,side*.48],m.glass);
+  detailBolt(sensor,[.42,.40,side*.24],m,.014);
+ }
  for(const side of [-1,1])tube(sensor,[[-.42,.26,side*.32],[-.48,.52,side*.34],[-.30,.65,side*.34]],.022,m.edge,false,12);
  return makeResult(g,'IFV-07 “MARTEN” INFANTRY CARRIER',key,sensor);
 }
@@ -283,6 +431,17 @@ export function createMED08(options={}){
   box(g,[.14,.46,.10],[-2.48,1.90,side*1.30],m.dark);
   box(g,[.07,.30,.06],[-2.52,1.92,side*1.36],m.glass);
  }
+ wheelDetailPass(g,m,[-2.05,0,2.05],2.76);
+ expansionTankSideDetails(g,m);
+ // Front windscreen with center divider, seals and wipers.
+ box(g,[.07,.62,1.86],[3.08,1.96,0],m.dark);
+ for(const side of [-1,1]){
+  box(g,[.035,.47,.82],[3.13,2.00,side*.47],m.glass);
+  box(g,[.045,.035,.84],[3.15,2.25,side*.47],m.edge);
+  tube(g,[[3.18,1.78,side*.12],[3.20,1.86,side*.45],[3.18,1.80,side*.78]],.016,m.dark,false,12);
+  addHingeSet(g,-3.38,1.65,side*.48,side,m,3);
+ }
+ addFrontGrille(g,m,3.30,1.30,1.70);
  // Roof emergency beacons and HVAC fairings.
  for(const x of [-.82,.92]){
   box(g,[.50,.13,.42],[x,2.77,0],m.dark);
@@ -312,6 +471,12 @@ export function createENG09(options={}){
  }
  // Folded service boom, wide pivot shroud and capped recovery hook.
  cyl(g,.42,.44,.22,[-1.35,2.02,0],m.dark,[0,0,0],28);
+ trackedDetailPass(g,m);
+ for(const side of [-1,1]){
+  sideVentBank(g,-2.45,2.04,side*.94,.92,side,m,7);
+  for(let i=0;i<4;i++)detailBolt(g,[-2.78+i*.22,2.17,side*1.40],m,.016);
+  sideArmorPanel(g,.65,1.40,side*1.50,.78,.28,side,m);
+ }
  const boom=new THREE.Group();boom.position.set(-1.35,2.08,0);boom.rotation.z=.42;g.add(boom);
  box(boom,[.22,2.35,.24],[0,.92,0],m.armor,[0,0,0]);
  box(boom,[.14,1.85,.15],[0,.88,.14],m.edge);
@@ -352,6 +517,9 @@ export function createAAS10(options={}){
  box(panel,[.06,.90,1.38],[.09,.17,0],m.edge);
  for(let side of [-1,1])box(panel,[.025,.78,1.22],[.13,.17,side*.05],m.hull);
  tube(mast,[[0,.12,-.65],[0,.72,-.65],[0,.72,.65],[0,.12,.65]],.026,m.metal,true,24);
+ wheelDetailPass(g,m,[-2.08,-.70,.70,2.08],2.72);
+ expansionTankSideDetails(g,m);
+ addFrontGrille(g,m,3.20,1.30,1.64);
  // Communications whips and sealed equipment boxes.
  for(const side of [-1,1]){
   tube(g,[[-1.85,2.10,side*.65],[-1.90,2.72,side*.68],[-2.02,3.05,side*.68]],.018,m.metal,false,14);
