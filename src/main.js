@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createMBT, createMBT02, createMBT04, createJLARS, createLTV05, TANK_PAINTS } from './tank.js';
 import { createINF01, SOLDIER_CAMOUFLAGE, PROP_FINISHES } from './soldier.js';
 import { createAH01 } from './helicopter.js';
+import { createMBT03, createMBT05, createAPC06, createIFV07, createMED08, createENG09, createAAS10 } from './expansionVehicles.js';
 
 const host=document.querySelector('#canvasHost');
 const loading=document.querySelector('#loadingOverlay');
@@ -63,10 +64,34 @@ grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
 
 let activeVehicle='mbt01';
 let autoRotate=true,autoAngle=0,manualAngle=0,lastFrame=0;
-function makeVehicle(name,paintKey){if(name==='ah01')return createAH01({paint:paintKey,fit:helicopterFitSelect?.value||'armed'});if(name==='inf01')return createINF01({camo:paintKey,kit:kitSelect.value,prop:propSelect?.value||'assault',propFinish:propFinishSelect?.value||'graphite'});if(name==='mbt02')return createMBT02({paint:paintKey});if(name==='mbt04')return createMBT04({paint:paintKey});if(name==='jlars')return createJLARS({paint:paintKey});if(name==='ltv05')return createLTV05({paint:paintKey});return createMBT({paint:paintKey});}
+function makeVehicle(name,paintKey){
+  const options={paint:paintKey};
+  if(name==='ah01')return createAH01({paint:paintKey,fit:helicopterFitSelect?.value||'clean'});
+  if(name==='inf01')return createINF01({camo:paintKey,kit:kitSelect.value,prop:propSelect?.value||'assault',propFinish:propFinishSelect?.value||'graphite'});
+  if(name==='mbt03')return createMBT03(options);
+  if(name==='mbt05')return createMBT05(options);
+  if(name==='apc06')return createAPC06(options);
+  if(name==='ifv07')return createIFV07(options);
+  if(name==='med08')return createMED08(options);
+  if(name==='eng09')return createENG09(options);
+  if(name==='aas10')return createAAS10(options);
+  if(name==='mbt02')return createMBT02(options);
+  if(name==='mbt04')return createMBT04(options);
+  if(name==='jlars')return createJLARS(options);
+  if(name==='ltv05')return createLTV05(options);
+  return createMBT(options);
+}
 let tank=makeVehicle(activeVehicle,'field');tank.group.position.y=.13;scene.add(tank.group);
 function updateVehicleLabel(){
-  const label=activeVehicle==='ah01'?'AH-01 “KESTREL” ATTACK HELICOPTER':activeVehicle==='inf01'?'INF-01 “FIELD SOLDIER”':activeVehicle==='mbt02'?'MBT-02 “SENTINEL”':activeVehicle==='mbt04'?'MBT-04 “FRONTIER”':activeVehicle==='jlars'?'JLARS AIRSPACE SUPPORT TRUCK':activeVehicle==='ltv05'?'LTV-05 “PATHFINDER”':'MBT-01 “BASTION”';
+  const labels={
+    mbt01:'MBT-01 “BASTION”',mbt02:'MBT-02 “SENTINEL”',mbt03:'MBT-03 “BULWARK”',
+    mbt04:'MBT-04 “FRONTIER”',mbt05:'MBT-05 “LYNX”',apc06:'APC-06 “BADGER” 8x8 TROOP CARRIER',
+    ifv07:'IFV-07 “MARTEN” INFANTRY CARRIER',med08:'MED-08 “LIFELINE” MEDICAL TRANSPORT',
+    eng09:'ENG-09 “MULE” ENGINEERING SUPPORT',aas10:'AAS-10 “HORIZON” AIRSPACE SURVEILLANCE',
+    jlars:'JLARS AIRSPACE SUPPORT TRUCK',ltv05:'LTV-05 “PATHFINDER”',inf01:'INF-01 “FIELD SOLDIER”',
+    ah01:'AH-01 “KESTREL” ATTACK HELICOPTER'
+  };
+  const label=labels[activeVehicle]||labels.mbt01;
   if(vehicleModelLabel)vehicleModelLabel.textContent=label;
   const turretSlider=document.querySelector('#turretSlider');
   const isSoldier=activeVehicle==='inf01';
@@ -77,7 +102,7 @@ function updateVehicleLabel(){
   }
   if(soldierOptions)soldierOptions.hidden=!isSoldier;
   if(helicopterOptions)helicopterOptions.hidden=activeVehicle!=='ah01';
-  if(turretSlider){const disabled=activeVehicle==='jlars'||activeVehicle==='ltv05'||activeVehicle==='ah01'||isSoldier;turretSlider.disabled=disabled;document.querySelector('#turretValue').textContent=disabled?'N/A':'0°';}
+  if(turretSlider){const disabled=!tank?.turretPivot||isSoldier;turretSlider.disabled=disabled;document.querySelector('#turretValue').textContent=disabled?'N/A':'0°';}
   const fpButton=document.querySelector('[data-view="firstperson"]');
   if(fpButton)fpButton.disabled=!isSoldier;
 }
