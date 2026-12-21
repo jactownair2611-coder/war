@@ -20,7 +20,7 @@
   <section class="intro">
     <div class="eyebrow">COMBINED VEHICLE COLLECTION — CONCEPT SERIES</div>
     <h1>COMBINED VEHICLE COLLECTION<span>.</span></h1>
-    <p>Inspect five fictional ground vehicles, the high-detail AH-01 Kestrel attack helicopter and the INF-01 field soldier, with procedural camouflage, layered armor, sealed hardpoint stations, customizable finishes and first-person prop preview.</p>
+    <p>Inspect an expanded fictional vehicle collection with tracked armor, troop carriers, medical and engineering vehicles, passive airspace surveillance, the AH-01 Kestrel helicopter and the INF-01 field soldier.</p>
   </section>
   <section class="layout">
     <div class="viewer">
@@ -35,7 +35,28 @@
     <aside class="panel">
       <div class="section-head">01 / CONFIGURATION <span></span></div>
       <label for="vehicleSelect">VEHICLE PLATFORM</label>
-      <select id="vehicleSelect"><option value="mbt01">MBT-01 BASTION</option><option value="mbt02">MBT-02 SENTINEL</option><option value="mbt04">MBT-04 FRONTIER — TROOP TRANSPORT</option><option value="jlars">JLARS — AIRSPACE SUPPORT TRUCK</option><option value="ltv05">LTV-05 PATHFINDER — LIGHT JEEP TRANSPORT</option><option value="inf01">INF-01 FIELD SOLDIER</option><option value="ah01">AH-01 KESTREL ATTACK HELICOPTER</option></select>
+      <select id="vehicleSelect">
+        <optgroup label="Tracked vehicles">
+          <option value="mbt01">MBT-01 BASTION — HEAVY TANK</option>
+          <option value="mbt02">MBT-02 SENTINEL — MAIN BATTLE TANK</option>
+          <option value="mbt03">MBT-03 BULWARK — HEAVY ARMORED VEHICLE</option>
+          <option value="mbt05">MBT-05 LYNX — LIGHT TRACKED VEHICLE</option>
+          <option value="eng09">ENG-09 MULE — ENGINEERING SUPPORT</option>
+        </optgroup>
+        <optgroup label="Wheeled vehicles">
+          <option value="mbt04">MBT-04 FRONTIER — TROOP TRANSPORT</option>
+          <option value="apc06">APC-06 BADGER — 8x8 TROOP CARRIER</option>
+          <option value="ifv07">IFV-07 MARTEN — INFANTRY CARRIER</option>
+          <option value="med08">MED-08 LIFELINE — MEDICAL TRANSPORT</option>
+          <option value="jlars">JLARS — AIRSPACE SUPPORT TRUCK</option>
+          <option value="aas10">AAS-10 HORIZON — AIRSPACE SURVEILLANCE</option>
+          <option value="ltv05">LTV-05 PATHFINDER — LIGHT JEEP TRANSPORT</option>
+        </optgroup>
+        <optgroup label="Aircraft and personnel">
+          <option value="ah01">AH-01 KESTREL — ATTACK HELICOPTER</option>
+          <option value="inf01">INF-01 FIELD SOLDIER</option>
+        </optgroup>
+      </select>
       <label id="paintLabel" for="paintSelect">EXTERIOR FINISH</label>
       <select id="paintSelect"><option value="field">FIELD OLIVE</option><option value="desert">DRYLAND TAN</option><option value="winter">WINTER GREY</option><option value="urban">URBAN GRAPHITE</option></select>
       <div id="soldierOptions" class="soldier-options" hidden>
@@ -60,12 +81,11 @@
       <div id="helicopterOptions" class="soldier-options" hidden>
         <label for="helicopterFitSelect">STUB-WING UTILITY FIT</label>
         <select id="helicopterFitSelect">
-          <option value="armed">ARMED — SEALED HARDPOINTS + PODS</option>
-          <option value="clean">CLEAN WINGS — HARDPOINTS ONLY</option>
-          <option value="survey">SURVEY SENSOR PODS</option>
+          <option value="clean">CLEAN STUB WINGS</option>
+          <option value="survey">SEALED SURVEY SENSOR PODS</option>
           <option value="rescue">SEALED RESCUE-SUPPLY CAPSULES</option>
         </select>
-        <p class="note">Apache-inspired stub wings with sealed rocket-pod housings, missile-rail fairings and launcher stations. All visual-only; no targeting or launch systems.</p>
+        <p class="note">Aerodynamic stub wings with optional sealed survey or rescue equipment. No weapon stations or launch systems.</p>
       </div>
       <div class="swatches">
         <button class="swatch selected" data-paint="field" aria-label="Field olive" style="--paint:#596748"></button>
@@ -93,12 +113,12 @@
         <div><b>03</b><span>Cabins, glazing, sensors, lights and fittings</span><em>BUILT</em></div>
         <div><b>04</b><span>Paint variants and exterior hardware</span><em>BUILT</em></div>
         <div><b>05</b><span>Modular soldier camouflage, armor and field kits</span><em>BUILT</em></div>
-        <div><b>06</b><span>AH-01 high-detail rotorcraft + sealed hardpoints</span><em>BUILT</em></div>
+        <div><b>06</b><span>AH-01 detailed rotorcraft + selectable utility fittings</span><em>BUILT</em></div>
       </div>
       <div class="disclaimer">FICTIONAL GAME ASSET <b>•</b> NOT AN ENGINEERING BLUEPRINT</div>
     </aside>
   </section>
-  <footer><span>WAR / VEHICLE DEVELOPMENT</span><span>VEHICLE COLLECTION <i></i> CONCEPT BUILD 0.3.0</span></footer>
+  <footer><span>WAR / VEHICLE DEVELOPMENT</span><span>VEHICLE COLLECTION <i></i> CONCEPT BUILD 0.4.0</span></footer>
 </main>
 <script type="module" src="./src/main.js"></script>
 </body>
