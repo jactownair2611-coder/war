@@ -1,22 +1,24 @@
 # WAR — Vehicle Workshop
 
-Browser-based Three.js vehicle-art prototype with five original fictional ground-vehicle assets, one modular infantry character, and a high-detail attack helicopter.
+Browser-based Three.js vehicle-art prototype with an expanded fictional collection of tracked vehicles, troop transports, support vehicles, one modular infantry character, and a detailed utility-configurable helicopter.
 
-## Collection
-- **MBT-01 “Bastion”** — main battle tank with a detailed angular hull, turret, tracks, and exterior fittings.
-- **MBT-02 “Sentinel”** — a distinct main battle tank with a broad wedge turret and six-wheel-per-side running gear.
-- **MBT-04 “Frontier”** — a refined 6x6 protected troop transport with sculpted wheel arches, tire tread blocks, visible suspension dress parts, detailed doors and hinges, divided glazing, front fascia, guarded lights, rear ramp hinges, stowage fittings, and a low-profile sensor turret. Its two sealed mission-pod casings remain inert visual props.
-- **JLARS** — a refined 6x6 airspace-support truck with more finished cab glazing, door seams and hardware, windshield wipers, mirrors, tire tread, wheel arches, suspension dress parts, front grille and bumper, deck seams, cargo-bed rails, tie-downs, rear lighting, passive sensor mast, and eight closed decorative cargo canisters in a fixed 2-by-4 layout.
-- **LTV-05 “Pathfinder”** — a compact 4x4 light utility transport with four seats, a reinforced open-cabin roll cage, divided glazing, detailed doors, side steps, raised bonnet, utility deck, four treaded wheels, visible suspension dressing, marker lamps, mirrors, and recovery fittings.
+## Vehicle collection
+- **MBT-01 “Bastion”** and **MBT-02 “Sentinel”** — two distinct tracked heavy-vehicle silhouettes with detailed hulls, display turrets, tracks, and cosmetic exterior fittings.
+- **MBT-03 “Bulwark”** — additional heavy tracked vehicle with angular armor surfaces and a sealed, nonfunctional observation turret.
+- **MBT-05 “Lynx”** — compact tracked reconnaissance vehicle with a raised sensor cupola and detailed running gear.
+- **MBT-04 “Frontier”** and **APC-06 “Badger”** — protected troop transports, including a new 8x8 carrier with divided cabin glazing, passenger windows, rear access doors, steps, lights, and exterior hardware.
+- **IFV-07 “Marten”** — six-wheel infantry carrier with an enclosed passenger compartment and sealed observation cupola.
+- **MED-08 “Lifeline”** — protected medical transport with patient-compartment windows, rear access doors, medical markings, and emergency beacons.
+- **ENG-09 “Mule”** — tracked engineering/recovery support vehicle with a folded display boom, service deck, and utility blade.
+- **JLARS** and **AAS-10 “Horizon”** — support trucks. Horizon is a passive airspace-surveillance and communications display vehicle with a rotating sensor panel; it has no interception, targeting, or engagement functions.
+- **LTV-05 “Pathfinder”** — compact 4x4 light utility transport with four seats, roll cage, doors, divided glazing, and a detailed utility deck.
+- **AH-01 “Kestrel”** — tandem-seat helicopter with a tapered lofted fuselage, detailed canopy frames, cockpit seats and instrument panels, engine fairings and intake details, four-blade main rotor, side-mounted tail rotor, landing gear, stub wings, surface panels, lights, and antennas. Selectable clean, survey-sensor, and rescue-supply fits are visual-only.
+- **INF-01 “Field Soldier”** — procedural camouflage, layered uniform and armor, selectable cosmetic kits, and a first-person preview with original nonfunctional sci-fi props.
 
-- **INF-01 “Field Soldier”** — a detailed procedural infantry character with generated woodland, desert, winter and urban camouflage textures; layered uniform, plate carrier, shoulder and elbow protection, knee pads, helmet, eye protection, gloves, boots, backpack, utility pouches, and appearance-only field, medical, communications and service kits. A first-person preview uses camera-mounted sleeves, separate gloved hands, and four selectable fictional non-functional props that follow modern firearm silhouettes (assault carbine, precision rifle, combat shotgun, sidearm). Each design remains a pure cosmetic game asset with no firing, magazine, or mechanical operation. Graphite, field olive, desert sand, and arctic finish presets are available.
-
-- **AH-01 “Kestrel” Attack Helicopter** — high-fidelity fictional attack helicopter inspired by tandem-seat designs (Apache-style proportions). Features a detailed tandem cockpit (forward gunner / aft pilot), armored canopy framing, tapered fuselage, engine deck with exhaust fairings, four-blade main rotor with swashplate and pitch-link detail, side-mounted tail rotor, trailing-arm landing gear with tail wheel, panel lines, rivet rows, antennas, navigation lights, and stub wings carrying multiple **sealed visual-only hardpoints**: rocket-pod style housings, missile-rail fairings, and launcher stations. All stations are non-functional cosmetic props with no targeting, guidance, or launch mechanics. Rotor groups animate slowly for display. Selectable utility fits (clean / survey / rescue) remain available alongside the hardpoints.
-
-All models are fictional visual game assets, not engineering blueprints. The project does not model weapon employment, targeting, armor performance, or real-world vehicle operation.
+All models are fictional visual game assets, not engineering blueprints. Turrets and sensor assemblies are display-only. The airspace-surveillance vehicle is not an operational anti-air system; there are no weapon, targeting, interception, or firing mechanics.
 
 ## Run locally
-Serve this folder with a local web server (ES modules do not work reliably from file://):
+Serve this folder with a local web server (ES modules do not work reliably from the file protocol):
 ```bash
 python -m http.server 8000
 ```
@@ -25,11 +27,16 @@ Open http://localhost:8000.
 ## Viewer controls
 - Drag to orbit; scroll to zoom; right-drag to pan.
 - Use camera presets for front, side, rear, top, and three-quarter inspection.
-- Choose a vehicle using **Vehicle Platform**.
+- Choose a platform using **Vehicle Platform**.
 - Change between field olive, dryland tan, winter grey, or urban graphite.
-- Rotate a turret visually where the selected vehicle has one.
-- Select INF-01 to change camouflage, cosmetic field kit, and handheld prop, then use the First Person camera preset for a viewpoint preview.
+- Rotate the visual observation turret on platforms that have one.
+- Select INF-01 to change camouflage, cosmetic field kit, and handheld prop, then use the First Person camera preset.
 - Select AH-01 to change exterior finish and optional utility fit.
 
 ## Reusable assets
-`src/tank.js` exports `createMBT`, `createMBT02`, `createMBT04`, `createJLARS`, and `createLTV05`; `src/soldier.js` exports `createINF01` and its camouflage presets; `src/helicopter.js` exports `createAH01`. INF-01's first-person rig supports the `assault`, `sniper`, `shotgun`, and `pistol` fictional prop categories, plus `graphite`, `field`, `sand`, and `arctic` cosmetic finishes. Each factory returns a Three.js group and a dispose method; turreted assets also expose a visual-only turret rotation setter.
+- src/tank.js exports MBT-01, MBT-02, MBT-04, JLARS, and LTV-05.
+- src/expansionVehicles.js exports MBT-03, MBT-05, APC-06, IFV-07, MED-08, ENG-09, and AAS-10.
+- src/soldier.js exports INF-01 and its camouflage presets.
+- src/helicopter.js exports AH-01 and its utility-fit options.
+
+Each factory returns a Three.js group and a dispose method. Where present, turret rotation affects only the cosmetic observation assembly.
