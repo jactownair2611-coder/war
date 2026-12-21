@@ -151,7 +151,7 @@ export function createAH01(options = {}) {
     box(fuselage, [0.58, 0.10, 0.22], [0.95, 1.43, side * 0.40], m.dark);
     for (let i = 0; i < 4; i++) cyl(fuselage, 0.055, 0.055, 0.025, [0.82 + i * 0.13, 1.50, side * 0.49], m.edge, [Math.PI / 2, 0, 0], 16);
     tube(fuselage, [[1.62, 1.42, side * 0.18], [1.72, 1.68, side * 0.18], [1.76, 1.87, side * 0.18]], 0.025, m.metal, false, 14);
-    sphere(fuselage, [0.07, 0.07, 0.07], [1.76, 1.90, side * 0.18], m.edge, 12);
+    ellipsoid(fuselage, [0.07, 0.07, 0.07], [1.76, 1.90, side * 0.18], m.edge, 12);
   }
   box(fuselage, [1.95, 0.06, 0.86], [0.95, 1.17, 0], m.dark);
   tube(fuselage, [[0.10, 1.20, -0.42], [0.95, 1.20, -0.42], [1.85, 1.20, -0.42]], 0.022, m.metal, false, 16);
